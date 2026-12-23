@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JAMB UTME 2027 CBT & Flashcard Mastery Portal</title>
+<style>
+  :root {
+    --green: #006837;
+    --green-dark: #004d28;
+    --green-light: #e6f4ec;
+    --gold: #d4a017;
+    --red: #c0392b;
+    --bg: #f4f7f5;
+    --card: #ffffff;
+    --text: #1c2822;
+    --muted: #5f6f67;
+    --border: #d5e2da;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; }
+  header { background: var(--green); color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+  header h1 { font-size: 1.15rem; font-weight: 700; }
+  nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  nav button { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; }
+  nav button.active, nav button:hover { background: #fff; color: var(--green); font-weight: 600; }
+  main { max-width: 980px; margin: 20px auto; padding: 0 16px 40px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .stat-box { background: var(--green-light); border-left: 4px solid var(--green); padding: 14px; border-radius: 8px; }
+  .stat-box h3 { font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+  .stat-box .num { font-size: 1.5rem; font-weight: 700; color: var(--green-dark); }
+  .btn { background: var(--green); color: #fff; border: none; padding: 9px 16px; border-radius: 6px; cursor: pointer; font-size: 0.92rem; font-weight: 600; }
+  .btn:hover { background: var(--green-dark); }
+  .btn-outline { background: #fff; color: var(--green); border: 1.5px solid var(--green); }
+  .btn-outline:hover { background: var(--green-light); }
+  .btn-danger { background: var(--red); }
+  .btn-sm { padding: 5px 10px; font-size: 0.82rem; }
+  .hidden { display: none !important; }
+  .topic-card { border: 1px solid var(--border); border-radius: 8px; padding: 14px; cursor: pointer; transition: 0.15s; background: #fff; }
+  .topic-card:hover { border-color: var(--green); background: var(--green-light); }
+  .topic-card h4 { color: var(--green-dark); margin-bottom: 4px; }
+  .topic-card p { font-size: 0.82rem; color: var(--muted); }
+  .badge { display: inline-block; background: var(--green-light); color: var(--green-dark); padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; margin-top: 6px; }
+  .flashcard { border: 2px solid var(--green); border-radius: 12px; padding: 28px 22px; min-height: 220px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background: #fff; cursor: pointer; margin: 14px 0; }
+  .flashcard .meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; }
+  .flashcard .content { font-size: 1.12rem; line-height: 1.5; }
+  .options { display: grid; gap: 10px; margin: 16px 0; }
+  .opt { padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; background: #fff; }
+  .opt:hover { border-color: var(--green); background: #f9fcfa; }
+  .opt.selected { border-color: var(--green); background: var(--green-light); font-weight: 600; }
+  .opt.correct { border-color: #1e8449; background: #d4efdf; color: #145a32; }
+  .opt.wrong { border-color: var(--red); background: #fadbd8; color: #78281f; }
+  .q-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .q-num { width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.82rem; cursor: pointer; background: #fff; }
+  .q-num.answered { background: var(--green); color: #fff; border-color: var(--green); }
+  .q-num.flagged { border-color: var(--gold); background: #fef5e7; color: #9a7d0a; font-weight: 700; }
+  .q-num.current { outline: 2px solid #000; }
+  .timer { font-size: 1.1rem; font-weight: 700; color: var(--red); background: #fff; padding: 4px 12px; border-radius: 6px; border: 1px solid var(--border); }
+  .explain-box { background: #f0f7f3; border-left: 4px solid var(--green); padding: 12px 14px; border-radius: 6px; margin-top: 12px; font-size: 0.92rem; line-height: 1.45; }
+  textarea { width: 100%; height: 180px; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-family: monospace; font-size: 0.85rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+  th, td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+  th { background: var(--green-light); color: var(--green-dark); }
+
+  /* Full Mock Subject Tabs */
+  .subject-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+  .subject-tab { background: #fff; border: 1.5px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+  .subject-tab.active { background: var(--green); color: #fff; border-color: var(--green); }
+  /* Floating Calculator */
+  .calc-fab { position: fixed; bottom: 20px; right: 20px; z-index: 900; background: var(--green-dark); color: #fff; border: none; border-radius: 50%; width: 52px; height: 52px; font-size: 1.3rem; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.22); }
+  .calc-popup { position: fixed; bottom: 82px; right: 20px; z-index: 950; width: 250px; background: #fff; border: 1.5px solid var(--border); border-radius: 12px; padding: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.18); }
+  .calc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.88rem; font-weight: 700; color: var(--green-dark); }
+  .calc-display { width: 100%; padding: 8px 10px; font-size: 1.15rem; text-align: right; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 8px; background: var(--bg); font-family: monospace; }
+  .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .calc-grid button { padding: 10px 0; border: 1px solid var(--border); border-radius: 6px; background: #f9fcfa; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+  .calc-grid button:hover { background: var(--green-light); }
+  .calc-grid button.op { background: var(--green-light); color: var(--green-dark); }
+  .calc-grid button.eq { background: var(--green); color: #fff; border-color: var(--green); }
+  /* Progress Bar Chart */
+  .prog-bars { display: flex; align-items: flex-end; gap: 8px; height: 110px; margin-top: 12px; padding: 10px 8px 4px; background: var(--bg); border-radius: 8px; border: 1px solid var(--border); overflow-x: auto; }
+  .prog-bar-wrap { display: flex; flex-direction: column; align-items: center; min-width: 34px; flex: 1; }
+  .prog-bar { width: 100%; max-width: 32px; background: var(--green); border-radius: 4px 4px 0 0; min-height: 4px; transition: height 0.25s; }
+  .prog-bar-label { font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
+
+</style>
+</head>
+<body>
+<header>
+  <h1>JAMB UTME 2027 CBT &amp; Flashcard Portal</h1>
+  <nav>
+    <button id="nav-home" class="active" onclick="showView('home')">Dashboard</button>
+    <button id="nav-practice" onclick="showView('practice')">Practice Decks</button>
+    <button id="nav-exam" onclick="showView('exam-setup')">Exam Mode</button>
+    <button id="nav-bank" onclick="showView('bank')">Question Bank</button>
+  </nav>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section id="view-home">
+    <div class="card">
+      <h2 style="color:var(--green-dark); margin-bottom:6px;">Welcome to UTME Practice</h2>
+      <p style="color:var(--muted); font-size:0.94rem;">Offline-ready practice with Syllabus Flashcards, MCQ Quizzes, Smart 20% Exam Overlap, and Objective-by-Objective Diagnostics.</p>
+      <div class="grid" style="margin-top:16px;">
+        <div class="stat-box"><h3>Total Questions Loaded</h3><div class="num" id="stat-total">0</div></div>
+        <div class="stat-box"><h3>Practiced Questions</h3><div class="num" id="stat-practiced">0</div></div>
+        <div class="stat-box"><h3>Exams Completed</h3><div class="num" id="stat-exams">0</div></div>
+      </div>
+      <div style="margin-top:18px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn" onclick="showView('practice')">Open Flashcard Decks</button>
+        <button class="btn btn-outline" onclick="showView('exam-setup')">Start Real CBT Exam</button>
+      </div>
+    </div>
+        <div class="card" id="resume-exam-card" style="display:none; border-left:4px solid var(--gold);">
+      <h3 style="color:#9a7d0a; margin-bottom:6px;">Active Exam Saved</h3>
+      <p id="resume-exam-text" style="font-size:0.92rem; margin-bottom:10px;"></p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn" onclick="resumeSavedExam()">Resume Exam</button>
+        <button class="btn btn-outline btn-sm" onclick="discardSavedExam()">Discard</button>
+      </div>
+    </div>
+    <div class="card" id="progress-card" style="display:none;">
+      <h3 style="color:var(--green-dark); margin-bottom:6px;">Exam Progress &amp; Score History</h3>
+      <div class="grid" style="margin-bottom:8px;">
+        <div class="stat-box"><h3>Average Score</h3><div class="num" id="prog-avg">0%</div></div>
+        <div class="stat-box"><h3>Best Score</h3><div class="num" id="prog-best">0%</div></div>
+      </div>
+      <div class="prog-bars" id="prog-bars"></div>
+    </div>
+    <div class="card" id="weak-alert-card" style="display:none;">
+      <h3 style="color:var(--red); margin-bottom:6px;">Focus Area Needed</h3>
+      <p id="weak-alert-text" style="font-size:0.92rem; margin-bottom:10px;"></p>
+      <button class="btn btn-sm" id="weak-alert-btn">Practice This Topic Now</button>
+    </div>
+  </section>
+
+  <!-- PRACTICE DECKS -->
+  <section id="view-practice" class="hidden">
+    <div class="card">
+      <h2 style="color:var(--green-dark); margin-bottom:8px;">Practice Mode — Syllabus Flashcard Decks</h2>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;" id="subject-filters"></div>
+      <div class="grid" id="deck-grid"></div>
+    </div>
+  </section>
+
+  <!-- PRACTICE RUNNER -->
+  <section id="view-practice-run" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <button class="btn btn-outline btn-sm" onclick="showView('practice')">&larr; Back to Decks</button>
+          <h3 id="pr-title" style="display:inline-block; margin-left:10px; color:var(--green-dark);"></h3>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <span class="badge" style="font-size:0.82rem; padding:4px 10px;">MCQ Practice Mode</span>
+        </div>
+      </div>
+      <p id="pr-progress" style="font-size:0.84rem; color:var(--muted); margin-top:8px;"></p>
+
+      <!-- MCQ mode (Only MCQ allowed) -->
+      <div id="mcq-container">
+        <div style="margin-top:14px;">
+          <div style="font-size:0.8rem; color:var(--muted);" id="pmcq-obj"></div>
+          <div style="font-size:1.08rem; font-weight:600; margin-top:6px; line-height:1.45;" id="pmcq-q"></div>
+          <div class="options" id="pmcq-opts"></div>
+          <div id="pmcq-explain" class="explain-box hidden"></div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:14px;">
+          <button class="btn btn-outline" onclick="prevPractice()">Previous</button>
+          <button class="btn" onclick="nextPractice()">Next</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXAM SETUP -->
+  <section id="view-exam-setup" class="hidden">
+    <div class="card">
+      <h2 style="color:var(--green-dark); margin-bottom:8px;">Real Exam Mode (Smart 20% Overlap)</h2>
+      <p style="color:var(--muted); font-size:0.9rem; margin-bottom:14px;">Each exam shuffles questions and pulls ~20% from questions you have already practiced for spaced repetition and ~80% fresh unseen questions.</p>
+      <div style="display:grid; gap:12px; max-width:420px;">
+        <label>Subject:
+          <select id="exam-subject" style="width:100%; padding:8px; margin-top:4px; border-radius:6px; border:1px solid var(--border);">
+            <option value="ALL">All Loaded Subjects</option>
+            <option value="English">Use of English</option>
+            <option value="Chemistry">Chemistry</option>
+            <option value="Physics">Physics</option>
+            <option value="Biology">Biology</option>
+          </select>
+        </label>
+        <label>Number of Questions:
+          <input type="number" id="exam-count" value="20" min="5" max="100" style="width:100%; padding:8px; margin-top:4px; border-radius:6px; border:1px solid var(--border);">
+        </label>
+        <label>Time Limit (minutes):
+          <input type="number" id="exam-mins" value="20" min="5" max="120" style="width:100%; padding:8px; margin-top:4px; border-radius:6px; border:1px solid var(--border);">
+        </label>
+                <button class="btn" onclick="startExam()">Begin Timed Exam</button>
+        <hr style="border:none; border-top:1px solid var(--border); margin:6px 0;">
+        <button class="btn btn-outline" onclick="startFullMock()">Start Full 4-Subject JAMB Mock (180Q • 2 Hours)</button>
+        <p style="font-size:0.8rem; color:var(--muted);">Pulls 60 English + 40 Biology + 40 Chemistry + 40 Physics with subject tabs at the top (or max available per subject).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXAM RUNNER -->
+  <section id="view-exam-run" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid var(--border); padding-bottom:10px;">
+        <strong id="ex-header" style="color:var(--green-dark);"></strong>
+        <div class="timer" id="ex-timer">00:00</div>
+      </div>
+      <div id="ex-subject-tabs" class="subject-tabs hidden"></div>
+      <div style="margin-top:14px;">
+        <div style="font-size:0.8rem; color:var(--muted);" id="ex-meta"></div>
+        <div style="font-size:1.08rem; font-weight:600; margin-top:6px; line-height:1.45;" id="ex-q"></div>
+        <div class="options" id="ex-opts"></div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
+        <button class="btn btn-outline" onclick="exMove(-1)">Previous (P)</button>
+        <button class="btn" onclick="exMove(1)">Next (N)</button>
+        <button class="btn btn-outline" onclick="exToggleFlag()">Flag (F)</button>
+        <button class="btn btn-danger" style="margin-left:auto;" onclick="submitExam()">Submit Exam (S)</button>
+      </div>
+      <div class="q-nav" id="ex-nav"></div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="view-results" class="hidden">
+    <div class="card">
+      <h2 style="color:var(--green-dark); margin-bottom:8px;">Exam Diagnostic Report</h2>
+      <div class="grid">
+        <div class="stat-box"><h3>Score</h3><div class="num" id="res-score">0 / 0</div></div>
+        <div class="stat-box"><h3>Percentage</h3><div class="num" id="res-pct">0%</div></div>
+        <div class="stat-box"><h3>Scaled (/400)</h3><div class="num" id="res-scaled">0</div></div>
+      </div>
+      <h3 style="margin-top:20px; color:var(--green-dark);">Areas to Improve (Sorted Weakest First)</h3>
+      <table>
+        <thead><tr><th>Subject</th><th>Topic</th><th>Accuracy</th><th>Action</th></tr></thead>
+        <tbody id="res-topics"></tbody>
+      </table>
+      <h3 style="margin-top:20px; color:var(--green-dark);">Answer Review</h3>
+      <div id="res-review" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <!-- QUESTION BANK MANAGER -->
+  <section id="view-bank" class="hidden">
+    <div class="card">
+      <h2 style="color:var(--green-dark); margin-bottom:8px;">Question Bank Manager</h2>
+      <p style="font-size:0.9rem; color:var(--muted); margin-bottom:10px;">Current counts by subject (paste JSON batches below to expand to 1,200+ questions anytime).</p>
+      <div id="bank-counts" style="margin-bottom:14px;"></div>
+      <textarea id="import-json" placeholder='[{"id":"custom_1","subject":"Chemistry","topic":"Air","objective":"...","question":"...","options":{"A":"...","B":"...","C":"...","D":"..."},"answer":"A","explanation":"..."}]'></textarea>
+      <div style="margin-top:10px; display:flex; gap:10px;">
+        <button class="btn" onclick="importJSON()">Import JSON Batch</button>
+        <button class="btn btn-outline" onclick="exportJSON()">Download Bank Backup</button>
+      </div>
+      <p id="import-msg" style="margin-top:8px; font-size:0.88rem; color:var(--green-dark);"></p>
+    </div>
+  </section>
+</main>
+
+<button id="calc-fab" class="calc-fab hidden" onclick="toggleCalc()" title="Calculator">🧮</button>
+<div id="calc-popup" class="calc-popup hidden">
+  <div class="calc-header">
+    <span>JAMB Basic Calculator</span>
+    <button class="btn btn-outline btn-sm" style="padding:2px 6px;" onclick="toggleCalc()">✕</button>
+  </div>
+  <input id="calc-display" class="calc-display" type="text" readonly value="0">
+  <div class="calc-grid">
+    <button class="op" onclick="calcClear()">C</button>
+    <button class="op" onclick="calcBack()">⌫</button>
+    <button class="op" onclick="calcInput('/')">÷</button>
+    <button class="op" onclick="calcInput('*')">×</button>
+    <button onclick="calcInput('7')">7</button>
+    <button onclick="calcInput('8')">8</button>
+    <button onclick="calcInput('9')">9</button>
+    <button class="op" onclick="calcInput('-')">−</button>
+    <button onclick="calcInput('4')">4</button>
+    <button onclick="calcInput('5')">5</button>
+    <button onclick="calcInput('6')">6</button>
+    <button class="op" onclick="calcInput('+')">+</button>
+    <button onclick="calcInput('1')">1</button>
+    <button onclick="calcInput('2')">2</button>
+    <button onclick="calcInput('3')">3</button>
+    <button class="eq" style="grid-row:span 2;" onclick="calcEval()">=</button>
+    <button style="grid-column:span 2;" onclick="calcInput('0')">0</button>
+    <button onclick="calcInput('.')">.</button>
+  </div>
+</div>
+
+
+<script>
+const DEFAULT_BANK = [
+  // Use of English: Reading Text (Wounds to Wings) - 25 questions
+  {id:"eng_wtw_01",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Recall key plot events and character details.",question:"In 'Wounds to Wings', what academic achievement was Ade's father celebrating with the trip to the zoo?",options:{A:"Admission to Medicine",B:"Winning a science quiz",C:"Scoring eight A's and one B in WAEC",D:"Being appointed senior prefect"},answer:"C",explanation:"Ade scored eight A's out of nine subjects with one B in WAEC."},
+  {id:"eng_wtw_02",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Identify medical facts in the narrative.",question:"According to the autopsy report in Chapter 2, what caused the death of Ade's father?",options:{A:"Severe stroke",B:"Asphyxia due to laryngospasm-induced airway obstruction",C:"Internal bleeding",D:"Cardiac arrest during sleep"},answer:"B",explanation:"He died of asphyxia due to laryngospasm-induced airway obstruction without care within 30 minutes."},
+  {id:"eng_wtw_03",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Interpret moral analogies.",question:"In the story of Ara and Agbara moving ten blocks in ten days, what quality did Ara show?",options:{A:"Physical strength",B:"Wealth",C:"Consistent daily discipline",D:"Aggressiveness"},answer:"C",explanation:"Ara moved one block each day consistently and finished on time."},
+  {id:"eng_wtw_04",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Recall character motivation.",question:"What encounter inspired Ade's passion to become an ophthalmologist?",options:{A:"Reading Amaka's book",B:"Meeting a blind drummer at his father's company talent hunt",C:"Watching a documentary",D:"Treating his uncle's eyes"},answer:"B",explanation:"The drummer went blind from an eye illness that was not diagnosed early."},
+  {id:"eng_wtw_05",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Identify supporting characters.",question:"Who was Mr Gideon in Ade's life?",options:{A:"School principal",B:"Uncle's partner",C:"Supportive graphic design boss",D:"Hospital surgeon"},answer:"C",explanation:"Mr Gideon trained Ade in graphic design and supported him with 6,000 NGN."},
+  {id:"eng_wtw_06",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Analyze character reasoning.",question:"Why did Ade choose to learn a skill instead of just working in a shop?",options:{A:"Uncle Deji banned supermarket work",B:"A skill makes him independent and hard to replace",C:"Graphic design was required for Medicine",D:"Mrs Deji promised a laptop"},answer:"B",explanation:"He believed a skill gives unlimited earning power and independence."},
+  {id:"eng_wtw_07",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Recall key conflicts.",question:"How did Mrs Deji pay Ade after two months at her drinks shop (30,000 NGN agreed)?",options:{A:"50,000 NGN transfer",B:"Cash bonus",C:"Claimed she spent his pay plus 16,000 NGN on foodstuffs",D:"Deducted broken bottles"},answer:"C",explanation:"She showed a 46,000 NGN receipt for noodles and foodstuffs in her car boot."},
+  {id:"eng_wtw_08",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Identify mentors and allies.",question:"How did Ade get invited to Mr Fredrick Induibuisi's house?",options:{A:"Met him at work",B:"Similoluwa secretly delivered a letter from him",C:"Uncle Deji introduced them",D:"Jerry gave the address"},answer:"B",explanation:"Simi delivered the invitation from Mr Fredrick, her school counsellor."},
+  {id:"eng_wtw_09",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Interpret cultural elements.",question:"How did Ade accidentally impress Mr Fredrick at his library door?",options:{A:"Recited a poem",B:"Tripped and fell forward like a Yoruba prostration greeting",C:"Spoke fluent Igbo",D:"Arranged his books"},answer:"B",explanation:"He tripped on the threshold, appearing to perform a traditional Yoruba prostration."},
+  {id:"eng_wtw_10",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Understand thematic concepts.",question:"What does 'tell their story with their scars' mean according to Mr Fredrick?",options:{A:"Physical injuries look brave",B:"Overcoming adversity inspires others while unhealed wounds only bring pity",C:"Doctors should show scars",D:"Avoid sad stories"},answer:"B",explanation:"Scars signify healing and victory over hardship."},
+  {id:"eng_wtw_11",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Recall plot climax.",question:"What false allegation led to Ade's eviction from Uncle Deji's house?",options:{A:"Stealing car keys",B:"White powder claimed to be cocaine found in his bag",C:"Missing hawking money",D:"Fighting David"},answer:"B",explanation:"Mrs Deji claimed to find cocaine in his bag while looking for her golden necklace."},
+  {id:"eng_wtw_12",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Identify symbolism.",question:"Why was 'The Pathfinder Orphanage' emotionally significant to Ade?",options:{A:"He attended school there",B:"It reminded him of how his father met his late mother, an orphan",C:"Mr Fredrick worked there",D:"He sought a night guard job"},answer:"B",explanation:"It renewed his sense of purpose and resilience."},
+  {id:"eng_wtw_13",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Contrast character paths.",question:"What illegal business was Ade's friend Jerry engaged in?",options:{A:"Internet fraud",B:"Drug manufacturing",C:"Strategic armed robbery",D:"Car smuggling"},answer:"C",explanation:"Jerry revealed a briefcase of cash and a pistol, calling it strategic robbery."},
+  {id:"eng_wtw_14",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Recall specific details.",question:"Why did Jerry think Ade would be good in his gang?",options:{A:"He had a car",B:"He was great at hitting targets in javelin",C:"He forged documents",D:"He knew wealthy hotels"},answer:"B",explanation:"Jerry joked Ade wouldn't miss a target with a gun."},
+  {id:"eng_wtw_15",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Identify pivotal clues.",question:"What did Ade overhear outside the hotel gate while trying to record a song?",options:{A:"Police arresting someone",B:"Dominic Otche and a driver discussing a murder and payoffs",C:"Mrs Bunmi calling him",D:"His phone breaking"},answer:"B",explanation:"He accidentally recorded Dominic confessing on his Nokia phone."},
+  {id:"eng_wtw_16",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Recall cultural meanings.",question:"What do Mr Nagoma Maikasua's names mean in Hausa?",options:{A:"Brave warrior",B:"Tenth child and child born on a market day",C:"First son",D:"Peacemaker"},answer:"B",explanation:"Nagoma means tenth child; Maikasua refers to being born on a market day."},
+  {id:"eng_wtw_17",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Understand character humility.",question:"Why was Mr Nagoma working as the hotel gateman?",options:{A:"He was unemployed",B:"He was Mrs Bunmi's driver filling in after the gateman fled threats",C:"Undercover police",D:"Lost his farm"},answer:"B",explanation:"He owned 1,500 chickens and a water factory but stood in during the trial."},
+  {id:"eng_wtw_18",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Identify courtroom roles.",question:"Who was the defence lawyer for Mrs Bunmi Akintunde?",options:{A:"Barrister Tony Otche",B:"Barrister Jide Bode",C:"Mr Dominic Otche",D:"Officer Duke"},answer:"B",explanation:"Barrister Jide Bode defended Mrs Bunmi."},
+  {id:"eng_wtw_19",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Recall betrayal details.",question:"Which room service worker betrayed Mrs Bunmi in court?",options:{A:"Amaka",B:"Margret",C:"Zani",D:"Clara"},answer:"C",explanation:"Zani testified against Mrs Bunmi in court."},
+  {id:"eng_wtw_20",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Recall resolution.",question:"What did Mrs Bunmi do for Ade after he saved her?",options:{A:"Made him hotel manager",B:"Legally adopted him and sponsored his medical degree",C:"Sent him abroad",D:"Opened a design shop"},answer:"B",explanation:"She adopted him and sponsored him through university to ophthalmology."},
+  {id:"eng_wtw_21",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Understand psychological themes.",question:"What advice did Dr Ade give inmate Jimmy on addiction?",options:{A:"Lock himself in a dark room",B:"Replace the bad habit with a positive one like exercise",C:"Repeat 'I hate cocaine'",D:"Avoid people"},answer:"B",explanation:"Negative phrasing reinforces the craving; positive replacement rewires habits."},
+  {id:"eng_wtw_22",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Recall tragic parallels.",question:"Where did Ade meet Jerry again in Chapter 10?",options:{A:"At Ade's hospital",B:"In a high-risk prison cell with a bullet-damaged leg",C:"At Mrs Deji's house",D:"At a supermarket"},answer:"B",explanation:"His gang died and Jerry regretted ignoring Ade's advice."},
+  {id:"eng_wtw_23",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Recall medical climax.",question:"What condition caused Mrs Deji's blindness in both eyes?",options:{A:"Cataracts",B:"Glaucoma",C:"Complete retinal detachment",D:"Myopia"},answer:"C",explanation:"Ade's B-scan showed complete retinal detachment after Endophthalmitis surgery."},
+  {id:"eng_wtw_24",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Analyze forgiveness.",question:"How did Dr Ade react when Mrs Deji apologized?",options:{A:"Walked away",B:"Demanded payment",C:"Knelt, forgave her, and thanked her for contributing to his growth",D:"Mentioned the receipt"},answer:"C",explanation:"He forgave her completely and urged her to treat people kindly."},
+  {id:"eng_wtw_25",subject:"English",topic:"Reading Text: Wounds to Wings",objective:"Synthesize central theme.",question:"What best summarizes the title 'Wounds to Wings'?",options:{A:"Animals heal fast",B:"Turning painful trials into strength that lifts one to great purpose",C:"Becoming a pilot",D:"Forgetting the past"},answer:"B",explanation:"Ade's hardships propelled him to achieve his dream."},
+
+  // Use of English: Lexis & Structure - 25 questions
+  {id:"eng_ls_01",subject:"English",topic:"Lexis and Structure",objective:"Determine synonyms in context.",question:"Nearest in meaning: The chairman gave a CANDID assessment.",options:{A:"Dishonest",B:"Frank",C:"Vague",D:"Bitter"},answer:"B",explanation:"Candid means truthful and frank."},
+  {id:"eng_ls_02",subject:"English",topic:"Lexis and Structure",objective:"Determine synonyms in context.",question:"Nearest in meaning: Her METICULOUS notes helped everyone pass.",options:{A:"Careless",B:"Brief",C:"Thorough",D:"Outdated"},answer:"C",explanation:"Meticulous means very careful and thorough."},
+  {id:"eng_ls_03",subject:"English",topic:"Lexis and Structure",objective:"Determine synonyms in context.",question:"Nearest in meaning: The policy ALLEVIATED the suffering of farmers.",options:{A:"Worsened",B:"Reduced",C:"Ignored",D:"Delayed"},answer:"B",explanation:"Alleviate means to make less severe."},
+  {id:"eng_ls_04",subject:"English",topic:"Lexis and Structure",objective:"Determine synonyms in context.",question:"Nearest in meaning: He gave a COHERENT account of the incident.",options:{A:"Confusing",B:"Logical",C:"Frightening",D:"Silent"},answer:"B",explanation:"Coherent means clear and logical."},
+  {id:"eng_ls_05",subject:"English",topic:"Lexis and Structure",objective:"Determine synonyms in context.",question:"Nearest in meaning: She remained ADAMANT despite their pleas.",options:{A:"Flexible",B:"Unyielding",C:"Afraid",D:"Indifferent"},answer:"B",explanation:"Adamant means refusing to change one's mind."},
+  {id:"eng_ls_06",subject:"English",topic:"Lexis and Structure",objective:"Determine antonyms in context.",question:"Opposite in meaning: The lawyer gave a COGENT argument.",options:{A:"Strong",B:"Persuasive",C:"Weak",D:"Detailed"},answer:"C",explanation:"Cogent means convincing; opposite is weak."},
+  {id:"eng_ls_07",subject:"English",topic:"Lexis and Structure",objective:"Determine antonyms in context.",question:"Opposite in meaning: The leader was praised for his BENEVOLENT rule.",options:{A:"Kind",B:"Generous",C:"Cruel",D:"Quiet"},answer:"C",explanation:"Benevolent means kind; opposite is cruel."},
+  {id:"eng_ls_08",subject:"English",topic:"Lexis and Structure",objective:"Determine antonyms in context.",question:"Opposite in meaning: The road was TREACHEROUS in the rain.",options:{A:"Slippery",B:"Safe",C:"Narrow",D:"Muddy"},answer:"B",explanation:"Treacherous means dangerous; opposite is safe."},
+  {id:"eng_ls_09",subject:"English",topic:"Lexis and Structure",objective:"Determine antonyms in context.",question:"Opposite in meaning: Tunde is FRUGAL with his allowance.",options:{A:"Careful",B:"Extravagant",C:"Stingy",D:"Wise"},answer:"B",explanation:"Frugal means economical; opposite is extravagant."},
+  {id:"eng_ls_10",subject:"English",topic:"Lexis and Structure",objective:"Determine antonyms in context.",question:"Opposite in meaning: The once VIBRANT market is now quiet.",options:{A:"Lively",B:"Dull",C:"Noisy",D:"Crowded"},answer:"B",explanation:"Vibrant means energetic; opposite is dull."},
+  {id:"eng_ls_11",subject:"English",topic:"Lexis and Structure",objective:"Interpret idiomatic expressions.",question:"Best interpretation: They stopped beating about the bush.",options:{A:"Clearing grass",B:"Avoiding the main issue",C:"Arguing loudly",D:"Working overtime"},answer:"B",explanation:"To beat about the bush is to avoid getting to the point."},
+  {id:"eng_ls_12",subject:"English",topic:"Lexis and Structure",objective:"Interpret idiomatic expressions.",question:"Best interpretation: Ada burned the midnight oil.",options:{A:"Wasted electricity",B:"Studied late into the night",C:"Slept early",D:"Partied"},answer:"B",explanation:"It means working or studying late at night."},
+  {id:"eng_ls_13",subject:"English",topic:"Lexis and Structure",objective:"Interpret idiomatic expressions.",question:"Best interpretation: The coach threw in the towel.",options:{A:"Celebrated",B:"Gave up",C:"Changed tactics",D:"Bought jerseys"},answer:"B",explanation:"To throw in the towel means to quit."},
+  {id:"eng_ls_14",subject:"English",topic:"Lexis and Structure",objective:"Interpret idiomatic expressions.",question:"Best interpretation: The news was a bolt from the blue.",options:{A:"Boring",B:"A complete surprise",C:"A lie",D:"A forecast"},answer:"B",explanation:"Completely unexpected."},
+  {id:"eng_ls_15",subject:"English",topic:"Lexis and Structure",objective:"Apply concord rules.",question:"Neither the teacher nor the students ____ ready.",options:{A:"is",B:"was",C:"are",D:"has been"},answer:"C",explanation:"Verb agrees with the nearer subject 'students'."},
+  {id:"eng_ls_16",subject:"English",topic:"Lexis and Structure",objective:"Apply concord rules.",question:"Ten kilometres ____ a long distance to walk.",options:{A:"are",B:"were",C:"is",D:"have been"},answer:"C",explanation:"Distances viewed as one unit take a singular verb."},
+  {id:"eng_ls_17",subject:"English",topic:"Lexis and Structure",objective:"Apply tense rules.",question:"By the time we arrived, the exam ____.",options:{A:"starts",B:"has started",C:"had started",D:"will start"},answer:"C",explanation:"Past perfect for an earlier past action."},
+  {id:"eng_ls_18",subject:"English",topic:"Lexis and Structure",objective:"Apply question tags.",question:"She rarely visits the library, ____?",options:{A:"doesn't she",B:"does she",C:"isn't she",D:"did she"},answer:"B",explanation:"Negative adverb 'rarely' takes a positive tag."},
+  {id:"eng_ls_19",subject:"English",topic:"Lexis and Structure",objective:"Use correct prepositions.",question:"The suspect was accused ____ stealing.",options:{A:"for",B:"of",C:"with",D:"about"},answer:"B",explanation:"Standard collocation: accused of."},
+  {id:"eng_ls_20",subject:"English",topic:"Lexis and Structure",objective:"Apply degrees of comparison.",question:"Of the two sisters, Amaka is the ____.",options:{A:"tall",B:"taller",C:"tallest",D:"more tall"},answer:"B",explanation:"Use comparative degree when comparing two."},
+  {id:"eng_ls_21",subject:"English",topic:"Lexis and Structure",objective:"Use correlative conjunctions.",question:"Hardly had he sat down ____ the lights went out.",options:{A:"than",B:"when",C:"then",D:"that"},answer:"B",explanation:"Correct pair: hardly...when."},
+  {id:"eng_ls_22",subject:"English",topic:"Lexis and Structure",objective:"Identify correct spelling.",question:"Choose the correctly spelt word:",options:{A:"Embarass",B:"Embarrass",C:"Embaras",D:"Embbarrass"},answer:"B",explanation:"Double r and double s: embarrass."},
+  {id:"eng_ls_23",subject:"English",topic:"Lexis and Structure",objective:"Identify correct spelling.",question:"Choose the correctly spelt word:",options:{A:"Accomodation",B:"Accommodation",C:"Acommodation",D:"Accommmodation"},answer:"B",explanation:"Double c and double m: accommodation."},
+  {id:"eng_ls_24",subject:"English",topic:"Lexis and Structure",objective:"Apply verb patterns.",question:"I look forward to ____ from you soon.",options:{A:"hear",B:"heard",C:"hearing",D:"be heard"},answer:"C",explanation:"'Look forward to' takes a gerund (-ing)."},
+  {id:"eng_ls_25",subject:"English",topic:"Lexis and Structure",objective:"Identify sentence patterns.",question:"She insisted ____ paying for the meal.",options:{A:"in",B:"on",C:"for",D:"at"},answer:"B",explanation:"Standard collocation: insist on."},
+
+  // Use of English: Oral Forms - 25 questions
+  {id:"eng_of_01",subject:"English",topic:"Oral Forms",objective:"Distinguish vowel sounds.",question:"Same vowel sound as the underlined in 's<u>ea</u>t':",options:{A:"sit",B:"key",C:"bid",D:"wet"},answer:"B",explanation:"Both 'seat' and 'key' have /iː/."},
+  {id:"eng_of_02",subject:"English",topic:"Oral Forms",objective:"Distinguish vowel sounds.",question:"Same vowel sound as in 'c<u>a</u>t':",options:{A:"cart",B:"pack",C:"cup",D:"lark"},answer:"B",explanation:"Both have /æ/."},
+  {id:"eng_of_03",subject:"English",topic:"Oral Forms",objective:"Distinguish vowel sounds.",question:"Same vowel sound as in 'b<u>oo</u>k':",options:{A:"boot",B:"put",C:"food",D:"moon"},answer:"B",explanation:"Both have short /ʊ/."},
+  {id:"eng_of_04",subject:"English",topic:"Oral Forms",objective:"Distinguish diphthongs.",question:"Same diphthong as in 'g<u>o</u>':",options:{A:"how",B:"boat",C:"boy",D:"buy"},answer:"B",explanation:"Both have /əʊ/."},
+  {id:"eng_of_05",subject:"English",topic:"Oral Forms",objective:"Distinguish diphthongs.",question:"Same diphthong as in 'b<u>uy</u>':",options:{A:"bay",B:"kite",C:"boy",D:"cow"},answer:"B",explanation:"Both have /aɪ/."},
+  {id:"eng_of_06",subject:"English",topic:"Oral Forms",objective:"Distinguish consonant sounds.",question:"Same consonant sound as '<u>th</u>ink':",options:{A:"this",B:"bath",C:"that",D:"they"},answer:"B",explanation:"Both have voiceless /θ/."},
+  {id:"eng_of_07",subject:"English",topic:"Oral Forms",objective:"Distinguish consonant sounds.",question:"Same consonant sound as '<u>ch</u>urch':",options:{A:"machine",B:"watch",C:"chemistry",D:"chef"},answer:"B",explanation:"Both have /tʃ/."},
+  {id:"eng_of_08",subject:"English",topic:"Oral Forms",objective:"Distinguish consonant sounds.",question:"Same consonant sound as '<u>g</u>em':",options:{A:"go",B:"badge",C:"get",D:"bag"},answer:"B",explanation:"Both have /dʒ/."},
+  {id:"eng_of_09",subject:"English",topic:"Oral Forms",objective:"Identify rhymes.",question:"Which word rhymes with 'weight'?",options:{A:"height",B:"late",C:"white",D:"meet"},answer:"B",explanation:"'Weight' and 'late' share /eɪt/."},
+  {id:"eng_of_10",subject:"English",topic:"Oral Forms",objective:"Identify rhymes.",question:"Which word rhymes with 'blood'?",options:{A:"good",B:"mud",C:"food",D:"mood"},answer:"B",explanation:"Both end with /ʌd/."},
+  {id:"eng_of_11",subject:"English",topic:"Oral Forms",objective:"Identify homophones.",question:"Same pronunciation as 'flour':",options:{A:"floor",B:"flower",C:"flow",D:"flare"},answer:"B",explanation:"'Flour' and 'flower' are homophones."},
+  {id:"eng_of_12",subject:"English",topic:"Oral Forms",objective:"Identify word stress.",question:"Primary stress on 'education':",options:{A:"ED-u-ca-tion",B:"ed-U-ca-tion",C:"ed-u-CA-tion",D:"ed-u-ca-TION"},answer:"C",explanation:"Words ending in -tion are stressed on the penultimate syllable."},
+  {id:"eng_of_13",subject:"English",topic:"Oral Forms",objective:"Identify word stress.",question:"Primary stress on 'record' (noun):",options:{A:"RE-cord",B:"re-CORD",C:"both equally",D:"none"},answer:"A",explanation:"Two-syllable nouns take stress on the first syllable."},
+  {id:"eng_of_14",subject:"English",topic:"Oral Forms",objective:"Identify word stress.",question:"Primary stress on 'record' (verb):",options:{A:"RE-cord",B:"re-CORD",C:"both equally",D:"none"},answer:"B",explanation:"Two-syllable verbs take stress on the second syllable."},
+  {id:"eng_of_15",subject:"English",topic:"Oral Forms",objective:"Identify word stress.",question:"Primary stress on 'photography':",options:{A:"PHO-to-gra-phy",B:"pho-TO-gra-phy",C:"pho-to-GRA-phy",D:"pho-to-gra-PHY"},answer:"B",explanation:"Stress falls on the syllable before -phy."},
+  {id:"eng_of_16",subject:"English",topic:"Oral Forms",objective:"Apply emphatic stress.",question:"MARY bought the red car. (What question does this answer?)",options:{A:"Did John buy the red car?",B:"Did Mary sell the red car?",C:"Did Mary buy the blue car?",D:"Did Mary buy a bike?"},answer:"A",explanation:"Emphatic stress on MARY contrasts the buyer."},
+  {id:"eng_of_17",subject:"English",topic:"Oral Forms",objective:"Apply emphatic stress.",question:"Ade passed the EXAM yesterday.",options:{A:"Did Bola pass the exam?",B:"Did Ade fail the exam?",C:"Did Ade pass the interview yesterday?",D:"Did Ade pass today?"},answer:"C",explanation:"Stress on EXAM contrasts what was passed."},
+  {id:"eng_of_18",subject:"English",topic:"Oral Forms",objective:"Distinguish vowel sounds.",question:"Silent letter in 'honest':",options:{A:"o",B:"h",C:"n",D:"t"},answer:"B",explanation:"The 'h' in honest is silent."},
+  {id:"eng_of_19",subject:"English",topic:"Oral Forms",objective:"Distinguish consonant sounds.",question:"Silent letter in 'island':",options:{A:"i",B:"s",C:"l",D:"d"},answer:"B",explanation:"The 's' in island is silent."},
+  {id:"eng_of_20",subject:"English",topic:"Oral Forms",objective:"Distinguish vowel sounds.",question:"Same vowel as 'p<u>a</u>rk':",options:{A:"pack",B:"heart",C:"hat",D:"pat"},answer:"B",explanation:"Both have long /ɑː/."},
+  {id:"eng_of_21",subject:"English",topic:"Oral Forms",objective:"Distinguish consonant sounds.",question:"Same sound as '<u>ph</u>one':",options:{A:"van",B:"laugh",C:"palm",D:"pin"},answer:"B",explanation:"Both have voiceless /f/."},
+  {id:"eng_of_22",subject:"English",topic:"Oral Forms",objective:"Identify rhymes.",question:"Which word rhymes with 'through'?",options:{A:"though",B:"threw",C:"cough",D:"rough"},answer:"B",explanation:"Both are pronounced /θruː/."},
+  {id:"eng_of_23",subject:"English",topic:"Oral Forms",objective:"Identify word stress.",question:"Primary stress on 'democracy':",options:{A:"DE-mo-cra-cy",B:"de-MO-cra-cy",C:"de-mo-CRA-cy",D:"de-mo-cra-CY"},answer:"B",explanation:"Stress falls on the second syllable before -cy."},
+  {id:"eng_of_24",subject:"English",topic:"Oral Forms",objective:"Distinguish diphthongs.",question:"Same sound as 'b<u>oy</u>':",options:{A:"buy",B:"coin",C:"bow",D:"bay"},answer:"B",explanation:"Both have /ɔɪ/."},
+  {id:"eng_of_25",subject:"English",topic:"Oral Forms",objective:"Apply emphatic stress.",question:"She drove to Abuja YESTERDAY.",options:{A:"Did he drive?",B:"Did she fly?",C:"Did she drive to Lagos?",D:"Did she drive to Abuja last week?"},answer:"D",explanation:"Stress on YESTERDAY contrasts the time."},
+
+  // Use of English: Comprehension & Cloze - 25 questions
+  {id:"eng_cc_01",subject:"English",topic:"Comprehension and Cloze",objective:"Identify main ideas in passages.",question:"What is the 'topic sentence' of a paragraph?",options:{A:"The longest sentence",B:"The sentence stating the main idea",C:"The last word",D:"A quotation"},answer:"B",explanation:"The topic sentence expresses the central idea."},
+  {id:"eng_cc_02",subject:"English",topic:"Comprehension and Cloze",objective:"Determine implied meanings.",question:"To 'infer' from a passage means to:",options:{A:"Copy word for word",B:"Draw a logical conclusion from clues",C:"Guess randomly",D:"Ignore details"},answer:"B",explanation:"Inference relies on evidence and reasoning."},
+  {id:"eng_cc_03",subject:"English",topic:"Comprehension and Cloze",objective:"Cloze vocabulary.",question:"The doctor advised the patient to adhere ____ the prescribed dosage.",options:{A:"with",B:"to",C:"for",D:"by"},answer:"B",explanation:"'Adhere to' is the correct fixed preposition."},
+  {id:"eng_cc_04",subject:"English",topic:"Comprehension and Cloze",objective:"Cloze vocabulary.",question:"Due to heavy ____, the match was postponed.",options:{A:"drought",B:"downpour",C:"breeze",D:"sunlight"},answer:"B",explanation:"A downpour (heavy rain) postpones matches."},
+  {id:"eng_cc_05",subject:"English",topic:"Comprehension and Cloze",objective:"Identify writer's tone.",question:"An author mocking a bad policy uses what tone?",options:{A:"Satirical",B:"Sympathetic",C:"Joyful",D:"Neutral"},answer:"A",explanation:"Satire uses humor or ridicule to criticize."},
+  {id:"eng_cc_06",subject:"English",topic:"Comprehension and Cloze",objective:"Understand grammatical functions.",question:"In '<u>Reading daily</u> improves vocabulary', the underlined phrase is a:",options:{A:"Noun phrase (subject)",B:"Adverbial phrase",C:"Adjectival clause",D:"Prepositional phrase"},answer:"A",explanation:"It acts as the subject of the verb 'improves'."},
+  {id:"eng_cc_07",subject:"English",topic:"Comprehension and Cloze",objective:"Identify figures of speech.",question:"'The wind whispered through the trees' is an example of:",options:{A:"Simile",B:"Personification",C:"Hyperbole",D:"Oxymoron"},answer:"B",explanation:"Giving human action ('whispered') to wind."},
+  {id:"eng_cc_08",subject:"English",topic:"Comprehension and Cloze",objective:"Identify figures of speech.",question:"'He is a lion in the courtroom' is a:",options:{A:"Simile",B:"Metaphor",C:"Irony",D:"Pun"},answer:"B",explanation:"Direct comparison without 'like' or 'as'."},
+  {id:"eng_cc_09",subject:"English",topic:"Comprehension and Cloze",objective:"Identify figures of speech.",question:"'I have told you a million times' is:",options:{A:"Hyperbole",B:"Euphemism",C:"Metonymy",D:"Assonance"},answer:"A",explanation:"Deliberate exaggeration for effect."},
+  {id:"eng_cc_10",subject:"English",topic:"Comprehension and Cloze",objective:"Cloze vocabulary.",question:"Farmers rely on ____ rain during the planting season.",options:{A:"abundant",B:"scarce",C:"acidic",D:"bitter"},answer:"A",explanation:"Abundant rain supports crops."},
+  {id:"eng_cc_11",subject:"English",topic:"Comprehension and Cloze",objective:"Cloze vocabulary.",question:"The committee submitted its final ____ to the board.",options:{A:"rumour",B:"report",C:"quarrel",D:"gossip"},answer:"B",explanation:"Committees submit reports."},
+  {id:"eng_cc_12",subject:"English",topic:"Comprehension and Cloze",objective:"Cloze vocabulary.",question:"Good sanitation helps ____ the spread of cholera.",options:{A:"encourage",B:"curb",C:"speed",D:"hide"},answer:"B",explanation:"'Curb' means to control or limit."},
+  {id:"eng_cc_13",subject:"English",topic:"Comprehension and Cloze",objective:"Cloze vocabulary.",question:"The judge gave a fair ____ after hearing both sides.",options:{A:"verdict",B:"bribe",C:"rumour",D:"threat"},answer:"A",explanation:"A verdict is a formal court decision."},
+  {id:"eng_cc_14",subject:"English",topic:"Comprehension and Cloze",objective:"Cloze vocabulary.",question:"Solar energy is a ____ source of power.",options:{A:"renewable",B:"scarce",C:"toxic",D:"finite"},answer:"A",explanation:"Solar energy is naturally replenished."},
+  {id:"eng_cc_15",subject:"English",topic:"Comprehension and Cloze",objective:"Cloze vocabulary.",question:"He was congratulated ____ his outstanding performance.",options:{A:"for",B:"on",C:"with",D:"about"},answer:"B",explanation:"Standard British English: congratulated on."},
+  {id:"eng_cc_16",subject:"English",topic:"Comprehension and Cloze",objective:"Synthesize ideas.",question:"A good summary of a passage should be:",options:{A:"Longer than the passage",B:"Brief and contain only main points",C:"Full of personal opinions",D:"Copied verbatim"},answer:"B",explanation:"Summaries condense core ideas concisely."},
+  {id:"eng_cc_17",subject:"English",topic:"Comprehension and Cloze",objective:"Identify mood.",question:"A passage describing a tragic loss usually has a ____ mood.",options:{A:"sombre",B:"comic",C:"playful",D:"jubilant"},answer:"A",explanation:"Sombre means serious and sad."},
+  {id:"eng_cc_18",subject:"English",topic:"Comprehension and Cloze",objective:"Identify rhetorical devices.",question:"'Passed away' used instead of 'died' is:",options:{A:"Euphemism",B:"Hyperbole",C:"Simile",D:"Alliteration"},answer:"A",explanation:"A mild expression replacing a harsh one."},
+  {id:"eng_cc_19",subject:"English",topic:"Comprehension and Cloze",objective:"Cloze vocabulary.",question:"Students should ____ their notes before examinations.",options:{A:"burn",B:"revise",C:"destroy",D:"abandon"},answer:"B",explanation:"Revising notes prepares candidates."},
+  {id:"eng_cc_20",subject:"English",topic:"Comprehension and Cloze",objective:"Cloze vocabulary.",question:"The bridge was built to ____ the two communities.",options:{A:"separate",B:"connect",C:"flood",D:"block"},answer:"B",explanation:"Bridges connect places."},
+  {id:"eng_cc_21",subject:"English",topic:"Comprehension and Cloze",objective:"Identify clauses.",question:"'The girl <u>who won the prize</u> is my sister.' The underlined is:",options:{A:"Adjectival/Relative clause",B:"Noun clause",C:"Adverbial clause of time",D:"Main clause"},answer:"A",explanation:"It modifies the noun 'girl'."},
+  {id:"eng_cc_22",subject:"English",topic:"Comprehension and Cloze",objective:"Cloze vocabulary.",question:"The journalist refused to reveal her confidential ____.",options:{A:"source",B:"table",C:"roof",D:"shoe"},answer:"A",explanation:"Journalists protect sources."},
+  {id:"eng_cc_23",subject:"English",topic:"Comprehension and Cloze",objective:"Cloze vocabulary.",question:"Inflation reduces the ____ power of money.",options:{A:"purchasing",B:"singing",C:"sleeping",D:"running"},answer:"A",explanation:"Purchasing power is what money can buy."},
+  {id:"eng_cc_24",subject:"English",topic:"Comprehension and Cloze",objective:"Identify figures of speech.",question:"'Deafening silence' is an example of:",options:{A:"Oxymoron",B:"Simile",C:"Metaphor",D:"Pun"},answer:"A",explanation:"Two contradictory terms placed side by side."},
+  {id:"eng_cc_25",subject:"English",topic:"Comprehension and Cloze",objective:"Deduce writer's purpose.",question:"An article urging citizens to vote aims to:",options:{A:"Entertain only",B:"Persuade",C:"Confuse",D:"Narrate a myth"},answer:"B",explanation:"Urging action is persuasive writing."},
+
+  // Starter Science questions (ready for expansion)
+  {id:"chm_01",subject:"Chemistry",topic:"Separation of Mixtures",objective:"Specify principles of separation methods.",question:"Which method is best for separating pure water from seawater?",options:{A:"Filtration",B:"Simple distillation",C:"Decantation",D:"Sublimation"},answer:"B",explanation:"Simple distillation separates a solvent from a dissolved solid."},
+  {id:"chm_02",subject:"Chemistry",topic:"Atomic Structure and Bonding",objective:"Deduce bond types.",question:"What type of bond exists in sodium chloride (NaCl)?",options:{A:"Covalent",B:"Electrovalent (ionic)",C:"Metallic",D:"Hydrogen"},answer:"B",explanation:"Electron transfer from Na to Cl forms an ionic bond."},
+  {id:"phy_01",subject:"Physics",topic:"Current Electricity",objective:"Apply Ohm's law.",question:"A 12V battery drives 3A through a resistor. What is the resistance?",options:{A:"2 Ω",B:"4 Ω",C:"9 Ω",D:"36 Ω"},answer:"B",explanation:"By Ohm's law, R = V / I = 12 / 3 = 4 Ω."},
+  {id:"phy_02",subject:"Physics",topic:"Motion",objective:"Solve linear motion problems.",question:"A body accelerates from rest at 2 m/s² for 5 s. What is its final velocity?",options:{A:"7 m/s",B:"10 m/s",C:"25 m/s",D:"12 m/s"},answer:"B",explanation:"v = u + at = 0 + 2(5) = 10 m/s."},
+  {"id": "bio_01", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Analyze functions of cell components.", "question": "Which organelle is responsible for ATP production during aerobic respiration?", "options": {"A": "Ribosome", "B": "Mitochondrion", "C": "Golgi apparatus", "D": "Lysosome"}, "answer": "B", "explanation": "Mitochondria are the sites of aerobic respiration where ATP is synthesized."},
+  {"id": "bio_02", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Distinguish plant and animal cells.", "question": "Which structure is present in a plant cell but absent in an animal cell?", "options": {"A": "Cell membrane", "B": "Nucleus", "C": "Cellulose cell wall", "D": "Mitochondrion"}, "answer": "C", "explanation": "Plant cells have a rigid cellulose cell wall outside the cell membrane."},
+  {"id": "bio_03", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Identify levels of organization.", "question": "Which of the following represents the correct sequence of levels of organization from simplest to most complex?", "options": {"A": "Organ → Tissue → Cell → System", "B": "Cell → Tissue → Organ → System", "C": "Tissue → Cell → System → Organ", "D": "Cell → Organ → Tissue → System"}, "answer": "B", "explanation": "Cells form tissues, tissues form organs, and organs form systems."},
+  {"id": "bio_04", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Identify characteristics of living things.", "question": "The ability of a living organism to respond to changes in its environment is called:", "options": {"A": "Excretion", "B": "Irritability (Sensitivity)", "C": "Assimilation", "D": "Homeostasis"}, "answer": "B", "explanation": "Irritability is the response of organisms to internal or external stimuli."},
+  {"id": "bio_05", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Classify organisms into kingdoms.", "question": "Which kingdom consists solely of prokaryotic organisms?", "options": {"A": "Protista", "B": "Fungi", "C": "Monera", "D": "Plantae"}, "answer": "C", "explanation": "Monera (bacteria and cyanobacteria) are prokaryotes lacking a true membrane-bound nucleus."},
+  {"id": "bio_06", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Identify features of Euglena.", "question": "Euglena is often considered both plant-like and animal-like because it possesses:", "options": {"A": "Cilia and cell wall", "B": "Chloroplasts and a flagellum", "C": "Pseudopodia and starch grains", "D": "Vacuole and hyphae"}, "answer": "B", "explanation": "It has chloroplasts for photosynthesis (plant-like) and a flagellum for locomotion (animal-like)."},
+  {"id": "bio_07", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Identify features of Fungi.", "question": "Which of the following is true of Fungi?", "options": {"A": "They contain chlorophyll", "B": "Their cell walls are made of chitin", "C": "They are exclusively unicellular", "D": "They store food as starch"}, "answer": "B", "explanation": "Fungal cell walls contain chitin, and they store food as glycogen."},
+  {"id": "bio_08", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Compare Bryophytes and Pteridophytes.", "question": "Which plant group lacks true roots, stems, and leaves, and depends on water for fertilization?", "options": {"A": "Angiosperms", "B": "Gymnosperms", "C": "Bryophytes (Mosses)", "D": "Pteridophytes (Ferns)"}, "answer": "C", "explanation": "Bryophytes are non-vascular plants with rhizoids instead of true roots."},
+  {"id": "bio_09", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Distinguish monocots and dicots.", "question": "Which of the following is a characteristic of monocotyledonous plants?", "options": {"A": "Net leaf venation", "B": "Taproot system", "C": "Parallel leaf venation", "D": "Floral parts in multiples of four or five"}, "answer": "C", "explanation": "Monocots have parallel venation, fibrous roots, and floral parts in threes."},
+  {"id": "bio_10", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Classify vertebrates.", "question": "Which class of vertebrates has a three-chambered heart and moist skin for gaseous exchange?", "options": {"A": "Pisces", "B": "Amphibia", "C": "Reptilia", "D": "Aves"}, "answer": "B", "explanation": "Amphibians (e.g., frogs and toads) have moist skin and a three-chambered heart."},
+  {"id": "bio_11", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Classify arthropods.", "question": "An arthropod with three pairs of jointed legs and three body divisions belongs to class:", "options": {"A": "Arachnida", "B": "Crustacea", "C": "Insecta", "D": "Myriapoda"}, "answer": "C", "explanation": "Insects have head, thorax, abdomen, and 3 pairs (6) of legs."},
+  {"id": "bio_12", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Explain cell transport.", "question": "The movement of water molecules across a selectively permeable membrane from a dilute to a concentrated solution is:", "options": {"A": "Diffusion", "B": "Osmosis", "C": "Active transport", "D": "Plasmolysis"}, "answer": "B", "explanation": "Osmosis specifically describes water movement down its water potential gradient across a semi-permeable membrane."},
+  {"id": "bio_13", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Identify consequences of osmosis.", "question": "What happens to a red blood cell placed in a hypotonic (distilled water) solution?", "options": {"A": "Crenation", "B": "Plasmolysis", "C": "Haemolysis (bursting)", "D": "Flaccidity"}, "answer": "C", "explanation": "Water enters the cell by osmosis until it swells and bursts because it lacks a cell wall."},
+  {"id": "bio_14", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Identify cell organelles.", "question": "Which organelle is directly involved in protein synthesis?", "options": {"A": "Ribosome", "B": "Centriole", "C": "Vacuole", "D": "Peroxisome"}, "answer": "A", "explanation": "Ribosomes assemble amino acids into polypeptides/proteins."},
+  {"id": "bio_15", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Differentiate mitosis and meiosis.", "question": "How many daughter cells are produced at the end of meiosis, and what is their chromosome number?", "options": {"A": "2 diploid cells", "B": "2 haploid cells", "C": "4 diploid cells", "D": "4 haploid cells"}, "answer": "D", "explanation": "Meiosis produces four genetically distinct haploid gametes."},
+  {"id": "bio_16", "subject": "Biology", "topic": "Nutrition", "objective": "Identify deficiency diseases.", "question": "Kwashiorkor in young children is caused by a severe deficiency of:", "options": {"A": "Vitamin C", "B": "Protein", "C": "Iron", "D": "Iodine"}, "answer": "B", "explanation": "Protein deficiency leads to stunted growth, edema, and kwashiorkor."},
+  {"id": "bio_17", "subject": "Biology", "topic": "Nutrition", "objective": "Identify vitamin deficiencies.", "question": "Lack of Vitamin C (ascorbic acid) in the diet results in:", "options": {"A": "Rickets", "B": "Scurvy", "C": "Beriberi", "D": "Pellagra"}, "answer": "B", "explanation": "Scurvy causes bleeding gums and poor wound healing."},
+  {"id": "bio_18", "subject": "Biology", "topic": "Nutrition", "objective": "Understand photosynthesis.", "question": "In which part of the chloroplast does the light-dependent stage of photosynthesis occur?", "options": {"A": "Stroma", "B": "Grana (Thylakoids)", "C": "Matrix", "D": "Outer membrane"}, "answer": "B", "explanation": "Chlorophyll in the thylakoid membranes (grana) traps light energy."},
+  {"id": "bio_19", "subject": "Biology", "topic": "Nutrition", "objective": "Identify food tests.", "question": "Which reagent gives a brick-red precipitate when heated with a reducing sugar?", "options": {"A": "Biuret reagent", "B": "Benedict's solution", "C": "Iodine solution", "D": "Sudan III"}, "answer": "B", "explanation": "Benedict's (or Fehling's) solution turns brick-red with reducing sugars like glucose."},
+  {"id": "bio_20", "subject": "Biology", "topic": "Nutrition", "objective": "Identify digestive enzymes.", "question": "Which enzyme breaks down proteins into peptides in the stomach?", "options": {"A": "Amylase", "B": "Lipase", "C": "Pepsin", "D": "Maltase"}, "answer": "C", "explanation": "Pepsin operates in the acidic environment (HCl) of the stomach."},
+  {"id": "bio_21", "subject": "Biology", "topic": "Nutrition", "objective": "Understand mammalian dentition.", "question": "In the human dental formula i 2/2, c 1/1, pm 2/2, m 3/3, the total number of teeth is:", "options": {"A": "28", "B": "30", "C": "32", "D": "36"}, "answer": "C", "explanation": "Half-jaw has 2+1+2+3 = 8 teeth; multiply by 4 quadrants = 32 teeth."},
+  {"id": "bio_22", "subject": "Biology", "topic": "Nutrition", "objective": "Identify role of bile.", "question": "Bile produced by the liver is stored in the gall bladder and functions to:", "options": {"A": "Digest starch", "B": "Emulsify fats", "C": "Neutralize pepsin", "D": "Absorb vitamins"}, "answer": "B", "explanation": "Bile salts break large fat globules into small droplets (emulsification)."},
+  {"id": "bio_23", "subject": "Biology", "topic": "Nutrition", "objective": "Identify plant mineral deficiencies.", "question": "Yellowing of plant leaves (chlorosis) is commonly caused by a deficiency of:", "options": {"A": "Calcium", "B": "Magnesium or Nitrogen", "C": "Phosphorus", "D": "Potassium"}, "answer": "B", "explanation": "Magnesium is the central atom in chlorophyll; nitrogen is needed for its synthesis."},
+  {"id": "bio_24", "subject": "Biology", "topic": "Nutrition", "objective": "Distinguish modes of nutrition.", "question": "An organism that feeds on dead and decaying organic matter is a:", "options": {"A": "Parasite", "B": "Saprophyte", "C": "Symbiont", "D": "Autotroph"}, "answer": "B", "explanation": "Saprophytes (like mushrooms and many bacteria) decompose dead matter."},
+  {"id": "bio_25", "subject": "Biology", "topic": "Nutrition", "objective": "Identify site of nutrient absorption.", "question": "The finger-like projections in the small intestine that increase surface area for absorption are called:", "options": {"A": "Cilia", "B": "Villi", "C": "Flagella", "D": "Alveoli"}, "answer": "B", "explanation": "Villi contain capillaries and lacteals for rapid nutrient absorption."},
+  {"id": "bio_26", "subject": "Biology", "topic": "Transport System", "objective": "Identify blood components.", "question": "Which blood component is responsible for clotting at a wound site?", "options": {"A": "Erythrocytes", "B": "Leucocytes", "C": "Platelets (Thrombocytes)", "D": "Lymphocytes"}, "answer": "C", "explanation": "Platelets release thromboplastin to initiate blood clotting."},
+  {"id": "bio_27", "subject": "Biology", "topic": "Transport System", "objective": "Compare blood vessels.", "question": "Which blood vessel carries oxygenated blood from the lungs to the left atrium of the heart?", "options": {"A": "Pulmonary artery", "B": "Pulmonary vein", "C": "Aorta", "D": "Vena cava"}, "answer": "B", "explanation": "The pulmonary vein is the only vein carrying oxygenated blood."},
+  {"id": "bio_28", "subject": "Biology", "topic": "Transport System", "objective": "Explain heart structure.", "question": "Which chamber of the mammalian heart has the thickest muscular wall?", "options": {"A": "Right atrium", "B": "Left atrium", "C": "Right ventricle", "D": "Left ventricle"}, "answer": "D", "explanation": "The left ventricle pumps blood under high pressure to the entire body."},
+  {"id": "bio_29", "subject": "Biology", "topic": "Transport System", "objective": "Identify blood groups.", "question": "A person with blood group O is known as a universal donor because their red blood cells lack:", "options": {"A": "Antibodies a and b", "B": "Antigens A and B", "C": "Haemoglobin", "D": "Platelets"}, "answer": "B", "explanation": "Blood group O cells have no A or B antigens to trigger agglutination."},
+  {"id": "bio_30", "subject": "Biology", "topic": "Transport System", "objective": "Understand plant transport.", "question": "Water and dissolved mineral salts are transported up the plant stem through the:", "options": {"A": "Phloem", "B": "Xylem", "C": "Cambium", "D": "Pith"}, "answer": "B", "explanation": "Xylem vessels conduct water and minerals from roots to leaves."},
+  {"id": "bio_31", "subject": "Biology", "topic": "Transport System", "objective": "Explain translocation.", "question": "The transport of manufactured sugars from leaves to other parts of the plant occurs via the:", "options": {"A": "Xylem", "B": "Phloem", "C": "Epidermis", "D": "Cortex"}, "answer": "B", "explanation": "Phloem sieve tubes translocate organic food substances."},
+  {"id": "bio_32", "subject": "Biology", "topic": "Transport System", "objective": "Identify factors affecting transpiration.", "question": "Which environmental condition DECREASES the rate of transpiration in plants?", "options": {"A": "High temperature", "B": "High wind speed", "C": "High humidity", "D": "Bright sunlight"}, "answer": "C", "explanation": "High atmospheric humidity reduces the water vapor concentration gradient."},
+  {"id": "bio_33", "subject": "Biology", "topic": "Transport System", "objective": "Identify open vs closed circulation.", "question": "Which animal possesses an open circulatory system?", "options": {"A": "Earthworm", "B": "Grasshopper", "C": "Tilapia", "D": "Rabbit"}, "answer": "B", "explanation": "Insects have an open circulatory system where haemolymph bathes organs directly."},
+  {"id": "bio_34", "subject": "Biology", "topic": "Respiration", "objective": "Compare aerobic and anaerobic respiration.", "question": "What is the end product of anaerobic respiration in human muscle cells during strenuous exercise?", "options": {"A": "Ethanol", "B": "Lactic acid", "C": "Carbon monoxide", "D": "Urea"}, "answer": "B", "explanation": "Lactic acid accumulates in muscles when oxygen supply is insufficient."},
+  {"id": "bio_35", "subject": "Biology", "topic": "Respiration", "objective": "Identify anaerobic respiration in yeast.", "question": "Fermentation of glucose by yeast produces:", "options": {"A": "Lactic acid and water", "B": "Ethanol and carbon dioxide", "C": "Acetic acid and oxygen", "D": "Methane and hydrogen"}, "answer": "B", "explanation": "Yeast performs alcoholic fermentation yielding ethanol and CO₂."},
+  {"id": "bio_36", "subject": "Biology", "topic": "Respiration", "objective": "Describe breathing mechanics.", "question": "During inhalation in mammals, the diaphragm:", "options": {"A": "Relaxes and domes upward", "B": "Contracts and flattens downward", "C": "Remains stationary", "D": "Moves sideways"}, "answer": "B", "explanation": "Flattening increases thoracic volume and lowers pressure, drawing air in."},
+  {"id": "bio_37", "subject": "Biology", "topic": "Respiration", "objective": "Identify respiratory surfaces.", "question": "The functional site of gaseous exchange in mammalian lungs is the:", "options": {"A": "Trachea", "B": "Bronchus", "C": "Alveolus", "D": "Larynx"}, "answer": "C", "explanation": "Alveoli provide a vast, thin, moist, and richly vascularized surface."},
+  {"id": "bio_38", "subject": "Biology", "topic": "Respiration", "objective": "Identify respiratory organs in insects.", "question": "Insects carry out gaseous exchange through a branching system of tubes called:", "options": {"A": "Gills", "B": "Tracheae and spiracles", "C": "Book lungs", "D": "Nephridia"}, "answer": "B", "explanation": "Air enters through spiracles and diffuses through tracheae and tracheoles."},
+  {"id": "bio_39", "subject": "Biology", "topic": "Excretion and Homeostasis", "objective": "Identify excretory organs.", "question": "The main nitrogenous waste excreted by mammals in urine is:", "options": {"A": "Ammonia", "B": "Urea", "C": "Uric acid", "D": "Bilirubin"}, "answer": "B", "explanation": "The liver converts toxic ammonia into less toxic urea for excretion by kidneys."},
+  {"id": "bio_40", "subject": "Biology", "topic": "Excretion and Homeostasis", "objective": "Describe nephron function.", "question": "In which part of the nephron does ultrafiltration occur?", "options": {"A": "Loop of Henle", "B": "Bowman's capsule (glomerulus)", "C": "Collecting duct", "D": "Distal convoluted tubule"}, "answer": "B", "explanation": "High blood pressure in the glomerulus forces water and small solutes into Bowman's capsule."},
+  {"id": "bio_41", "subject": "Biology", "topic": "Excretion and Homeostasis", "objective": "Identify role of ADH.", "question": "Antidiuretic hormone (ADH) regulates water balance by increasing water reabsorption in the:", "options": {"A": "Stomach", "B": "Collecting ducts of the kidney", "C": "Liver", "D": "Urinary bladder"}, "answer": "B", "explanation": "ADH makes the collecting duct walls more permeable to water."},
+  {"id": "bio_42", "subject": "Biology", "topic": "Excretion and Homeostasis", "objective": "Explain blood sugar regulation.", "question": "Which hormone lowers elevated blood glucose levels by stimulating glycogen formation?", "options": {"A": "Glucagon", "B": "Insulin", "C": "Adrenaline", "D": "Thyroxine"}, "answer": "B", "explanation": "Insulin secreted by the pancreas converts excess glucose to glycogen in the liver."},
+  {"id": "bio_43", "subject": "Biology", "topic": "Excretion and Homeostasis", "objective": "Identify excretory organs in invertebrates.", "question": "The excretory organ of an earthworm is the:", "options": {"A": "Flame cell", "B": "Nephridium", "C": "Malpighian tubule", "D": "Contractile vacuole"}, "answer": "B", "explanation": "Each segment of an earthworm contains paired nephridia."},
+  {"id": "bio_44", "subject": "Biology", "topic": "Excretion and Homeostasis", "objective": "Identify plant excretory products.", "question": "Which of the following is an excretory product of plants?", "options": {"A": "Urea", "B": "Gum and resin", "C": "Uric acid", "D": "Bile"}, "answer": "B", "explanation": "Plants excrete waste products such as gums, resins, tannins, and oxygen/CO₂."},
+  {"id": "bio_45", "subject": "Biology", "topic": "Support and Movement", "objective": "Identify types of skeletons.", "question": "An earthworm maintains its shape and moves using a:", "options": {"A": "Exoskeleton", "B": "Endoskeleton", "C": "Hydrostatic skeleton", "D": "Cartilaginous skeleton"}, "answer": "C", "explanation": "Fluid-filled body cavities act against circular and longitudinal muscles."},
+  {"id": "bio_46", "subject": "Biology", "topic": "Support and Movement", "objective": "Identify joints.", "question": "The shoulder and hip joints are examples of:", "options": {"A": "Hinge joints", "B": "Ball-and-socket joints", "C": "Pivot joints", "D": "Gliding joints"}, "answer": "B", "explanation": "Ball-and-socket joints allow movement in all planes."},
+  {"id": "bio_47", "subject": "Biology", "topic": "Support and Movement", "objective": "Compare tendons and ligaments.", "question": "The tough fibrous tissue that connects bone to bone at a joint is a:", "options": {"A": "Tendon", "B": "Ligament", "C": "Cartilage", "D": "Synovial membrane"}, "answer": "B", "explanation": "Ligaments join bone to bone; tendons join muscle to bone."},
+  {"id": "bio_48", "subject": "Biology", "topic": "Support and Movement", "objective": "Identify plant supporting tissues.", "question": "Which plant tissue consists of dead, lignified cells providing mechanical strength?", "options": {"A": "Parenchyma", "B": "Collenchyma", "C": "Sclerenchyma", "D": "Cambium"}, "answer": "C", "explanation": "Sclerenchyma fibers and sclereids have thick lignified walls."},
+  {"id": "bio_49", "subject": "Biology", "topic": "Coordination and Control", "objective": "Identify parts of the brain.", "question": "Which part of the mammalian brain controls balance and muscular coordination?", "options": {"A": "Cerebrum", "B": "Cerebellum", "C": "Medulla oblongata", "D": "Olfactory lobe"}, "answer": "B", "explanation": "The cerebellum coordinates posture, balance, and smooth movement."},
+  {"id": "bio_50", "subject": "Biology", "topic": "Coordination and Control", "objective": "Identify endocrine glands.", "question": "The pituitary gland is often called the 'master gland' because it:", "options": {"A": "Is the largest gland", "B": "Controls the activity of several other endocrine glands", "C": "Produces digestive enzymes", "D": "Stores calcium"}, "answer": "B", "explanation": "Pituitary hormones regulate the thyroid, adrenal glands, and gonads."},
+  {"id": "bio_51", "subject": "Biology", "topic": "Coordination and Control", "objective": "Identify eye defects.", "question": "Short-sightedness (myopia) is corrected using a:", "options": {"A": "Convex (converging) lens", "B": "Concave (diverging) lens", "C": "Cylindrical lens", "D": "Plane glass"}, "answer": "B", "explanation": "A concave lens diverges light rays so they focus on the retina instead of in front of it."},
+  {"id": "bio_52", "subject": "Biology", "topic": "Coordination and Control", "objective": "Identify ear structures.", "question": "Which structure in the inner ear detects changes in head position and balance?", "options": {"A": "Cochlea", "B": "Semicircular canals", "C": "Eardrum", "D": "Eustachian tube"}, "answer": "B", "explanation": "Semicircular canals contain endolymph for balance; the cochlea is for hearing."},
+  {"id": "bio_53", "subject": "Biology", "topic": "Coordination and Control", "objective": "Understand plant tropisms.", "question": "The growth of plant roots downward in response to gravity is called:", "options": {"A": "Positive phototropism", "B": "Positive geotropism", "C": "Negative geotropism", "D": "Hydrotropism"}, "answer": "B", "explanation": "Roots grow toward gravity (positively geotropic)."},
+  {"id": "bio_54", "subject": "Biology", "topic": "Coordination and Control", "objective": "Identify plant hormones.", "question": "Which plant hormone promotes cell elongation and apical dominance?", "options": {"A": "Ethylene", "B": "Auxin", "C": "Abscisic acid", "D": "Cytokinin"}, "answer": "B", "explanation": "Auxins accumulate on the shaded side to bend stems toward light."},
+  {"id": "bio_55", "subject": "Biology", "topic": "Reproduction", "objective": "Identify parts of a flower.", "question": "Which floral part develops into the fruit after fertilization?", "options": {"A": "Ovule", "B": "Ovary", "C": "Petal", "D": "Anther"}, "answer": "B", "explanation": "The ovary becomes the fruit and the ovules become seeds."},
+  {"id": "bio_56", "subject": "Biology", "topic": "Reproduction", "objective": "Identify pollination agents.", "question": "A flower with large, brightly colored petals, scent, and sticky pollen is typically pollinated by:", "options": {"A": "Wind", "B": "Insects", "C": "Water", "D": "Gravity"}, "answer": "B", "explanation": "These adaptations attract insects for entomophily."},
+  {"id": "bio_57", "subject": "Biology", "topic": "Reproduction", "objective": "Distinguish types of germination.", "question": "In epigeal germination (e.g., bean seed), the cotyledons are:", "options": {"A": "Left below the soil", "B": "Pushed above the soil surface", "C": "Digested before radicle emergence", "D": "Converted to roots"}, "answer": "B", "explanation": "Elongation of the hypocotyl pulls the cotyledons above ground."},
+  {"id": "bio_58", "subject": "Biology", "topic": "Reproduction", "objective": "Identify human reproductive structures.", "question": "Where does fertilization normally take place in humans?", "options": {"A": "Uterus", "B": "Vagina", "C": "Oviduct (Fallopian tube)", "D": "Ovary"}, "answer": "C", "explanation": "Sperm meets the ovum in the upper portion of the fallopian tube."},
+  {"id": "bio_59", "subject": "Biology", "topic": "Reproduction", "objective": "Identify function of the placenta.", "question": "Which substance passes from the mother to the fetus through the placenta?", "options": {"A": "Red blood cells", "B": "Oxygen and glucose", "C": "Platelets", "D": "Starch"}, "answer": "B", "explanation": "Small soluble nutrients, oxygen, and antibodies diffuse across the placenta."},
+  {"id": "bio_60", "subject": "Biology", "topic": "Reproduction", "objective": "Identify insect metamorphosis.", "question": "Complete metamorphosis in insects follows the sequence:", "options": {"A": "Egg → Nymph → Adult", "B": "Egg → Larva → Pupa → Adult", "C": "Egg → Pupa → Larva → Adult", "D": "Larva → Egg → Adult"}, "answer": "B", "explanation": "Butterflies, houseflies, and mosquitoes undergo complete metamorphosis."},
+  {"id": "bio_61", "subject": "Biology", "topic": "Ecology", "objective": "Define ecological terms.", "question": "All the populations of different species living and interacting in a habitat form a:", "options": {"A": "Species", "B": "Community", "C": "Ecosystem", "D": "Biosphere"}, "answer": "B", "explanation": "A community consists of all biotic populations in an area."},
+  {"id": "bio_62", "subject": "Biology", "topic": "Ecology", "objective": "Identify trophic levels.", "question": "In a terrestrial food chain, green plants occupy which trophic level?", "options": {"A": "Primary consumers", "B": "Producers", "C": "Secondary consumers", "D": "Decomposers"}, "answer": "B", "explanation": "Producers synthesize food via photosynthesis."},
+  {"id": "bio_63", "subject": "Biology", "topic": "Ecology", "objective": "Understand energy flow.", "question": "Approximately what percentage of energy is transferred from one trophic level to the next?", "options": {"A": "1%", "B": "10%", "C": "50%", "D": "90%"}, "answer": "B", "explanation": "About 10% is passed on; the rest is lost as heat and metabolism."},
+  {"id": "bio_64", "subject": "Biology", "topic": "Ecology", "objective": "Identify ecological relationships.", "question": "The relationship between a tick and a dog is an example of:", "options": {"A": "Mutualism", "B": "Commensalism", "C": "Parasitism", "D": "Saprophytism"}, "answer": "C", "explanation": "The tick benefits while harming the dog (host)."},
+  {"id": "bio_65", "subject": "Biology", "topic": "Ecology", "objective": "Identify nitrogen cycle bacteria.", "question": "Which bacterium converts atmospheric nitrogen into nitrates in root nodules of legumes?", "options": {"A": "Nitrosomonas", "B": "Nitrobacter", "C": "Rhizobium", "D": "Denitrifying bacteria"}, "answer": "C", "explanation": "Rhizobium fixes nitrogen symbiotically inside legume root nodules."},
+  {"id": "bio_66", "subject": "Biology", "topic": "Ecology", "objective": "Identify ecological instruments.", "question": "Which instrument is used to measure wind speed in a habitat?", "options": {"A": "Hygrometer", "B": "Anemometer", "C": "Barometer", "D": "Potometer"}, "answer": "B", "explanation": "An anemometer measures wind speed; a wind vane shows direction."},
+  {"id": "bio_67", "subject": "Biology", "topic": "Ecology", "objective": "Identify pollution effects.", "question": "Excessive growth of algae in water bodies due to fertilizer runoff is called:", "options": {"A": "Deforestation", "B": "Eutrophication", "C": "Desertification", "D": "Bioaccumulation"}, "answer": "B", "explanation": "Nutrient enrichment causes algal blooms that deplete dissolved oxygen."},
+  {"id": "bio_68", "subject": "Biology", "topic": "Ecology", "objective": "Identify Nigerian biomes.", "question": "Which biome in Nigeria is characterized by tall grass and scattered trees with distinct wet and dry seasons?", "options": {"A": "Tropical rainforest", "B": "Guinea savanna", "C": "Mangrove swamp", "D": "Sahel savanna"}, "answer": "B", "explanation": "Guinea savanna has tall grasses and fire-resistant scattered trees."},
+  {"id": "bio_69", "subject": "Biology", "topic": "Ecology", "objective": "Explain succession.", "question": "The gradual colonization of bare rock by lichens and mosses is an example of:", "options": {"A": "Secondary succession", "B": "Primary succession", "C": "Climax community", "D": "Predation"}, "answer": "B", "explanation": "Primary succession begins on lifeless surfaces with no previous soil."},
+  {"id": "bio_70", "subject": "Biology", "topic": "Ecology", "objective": "Identify adaptations of xerophytes.", "question": "Which adaptation helps desert plants (xerophytes) conserve water?", "options": {"A": "Broad thin leaves", "B": "Sunken stomata and thick waxy cuticle", "C": "Large air spaces (aerenchyma)", "D": "Thin epidermis"}, "answer": "B", "explanation": "Waxy cuticles and sunken stomata reduce transpirational water loss."},
+  {"id": "bio_71", "subject": "Biology", "topic": "Ecology", "objective": "Identify soil components.", "question": "Which soil type has the highest water-holding capacity and poorest aeration?", "options": {"A": "Sandy soil", "B": "Clay soil", "C": "Loamy soil", "D": "Gravel"}, "answer": "B", "explanation": "Clay particles are very fine and pack tightly, trapping water."},
+  {"id": "bio_72", "subject": "Biology", "topic": "Ecology", "objective": "Understand conservation.", "question": "Which practice helps conserve soil fertility on sloped farmland?", "options": {"A": "Overgrazing", "B": "Terracing and contour ploughing", "C": "Bush burning", "D": "Monocropping"}, "answer": "B", "explanation": "Terracing slows water runoff and prevents soil erosion."},
+  {"id": "bio_73", "subject": "Biology", "topic": "Heredity and Genetics", "objective": "Apply Mendelian ratios.", "question": "A monohybrid cross between two heterozygous individuals (Tt × Tt) yields what phenotypic ratio?", "options": {"A": "1:1", "B": "3:1", "C": "1:2:1", "D": "9:3:3:1"}, "answer": "B", "explanation": "Three show the dominant trait (TT, Tt, Tt) and one shows the recessive (tt)."},
+  {"id": "bio_74", "subject": "Biology", "topic": "Heredity and Genetics", "objective": "Determine sex chromosomes.", "question": "In humans, the sex of a child is determined by the:", "options": {"A": "Mother's ovum", "B": "Father's sperm", "C": "Age of the mother", "D": "Diet during pregnancy"}, "answer": "B", "explanation": "Fathers produce either X or Y sperm; mothers produce only X ova."},
+  {"id": "bio_75", "subject": "Biology", "topic": "Heredity and Genetics", "objective": "Identify sex-linked traits.", "question": "Colour blindness and haemophilia are examples of:", "options": {"A": "Y-linked traits", "B": "X-linked recessive traits", "C": "Autosomal dominant traits", "D": "Acquired characteristics"}, "answer": "B", "explanation": "Both are carried on the X chromosome and appear more frequently in males."},
+  {"id": "bio_76", "subject": "Biology", "topic": "Heredity and Genetics", "objective": "Distinguish variation types.", "question": "Which of the following is an example of discontinuous variation in humans?", "options": {"A": "Height", "B": "Body weight", "C": "ABO blood group", "D": "Skin colour"}, "answer": "C", "explanation": "Blood groups fall into distinct categories with no intermediates."},
+  {"id": "bio_77", "subject": "Biology", "topic": "Heredity and Genetics", "objective": "Understand DNA structure.", "question": "In DNA, adenine (A) always pairs with:", "options": {"A": "Cytosine (C)", "B": "Guanine (G)", "C": "Thymine (T)", "D": "Uracil (U)"}, "answer": "C", "explanation": "In DNA: A–T and C–G. In RNA, thymine is replaced by uracil."},
+  {"id": "bio_78", "subject": "Biology", "topic": "Heredity and Genetics", "objective": "Identify genetic disorders.", "question": "Sickle cell anaemia is caused by a mutation affecting the structure of:", "options": {"A": "Insulin", "B": "Haemoglobin", "C": "Keratin", "D": "Collagen"}, "answer": "B", "explanation": "A single base substitution replaces glutamic acid with valine in haemoglobin."},
+  {"id": "bio_79", "subject": "Biology", "topic": "Heredity and Genetics", "objective": "Identify chromosomal disorders.", "question": "Down's syndrome in humans is caused by having an extra copy of chromosome:", "options": {"A": "13", "B": "18", "C": "21", "D": "X"}, "answer": "C", "explanation": "Trisomy 21 (47 chromosomes total) causes Down's syndrome."},
+  {"id": "bio_80", "subject": "Biology", "topic": "Heredity and Genetics", "objective": "Distinguish genotype and phenotype.", "question": "The observable physical characteristics of an organism constitute its:", "options": {"A": "Genotype", "B": "Phenotype", "C": "Allele", "D": "Karyotype"}, "answer": "B", "explanation": "Phenotype is the expressed trait resulting from genotype and environment."},
+  {"id": "bio_81", "subject": "Biology", "topic": "Evolution", "objective": "Compare evolutionary theories.", "question": "Who proposed the theory of evolution by natural selection?", "options": {"A": "Jean-Baptiste Lamarck", "B": "Charles Darwin", "C": "Gregor Mendel", "D": "Robert Hooke"}, "answer": "B", "explanation": "Darwin proposed 'survival of the fittest' through natural selection."},
+  {"id": "bio_82", "subject": "Biology", "topic": "Evolution", "objective": "Understand Lamarck's theory.", "question": "Lamarck's theory of evolution emphasized the:", "options": {"A": "Inheritance of acquired characteristics", "B": "Random mutation of genes", "C": "Genetic drift", "D": "Continental drift"}, "answer": "A", "explanation": "Lamarck suggested traits developed through use and disuse were passed to offspring."},
+  {"id": "bio_83", "subject": "Biology", "topic": "Evolution", "objective": "Identify evidence of evolution.", "question": "The pentadactyl limb of humans, bats, and whales is an example of:", "options": {"A": "Analogous structures", "B": "Homologous structures", "C": "Vestigial organs", "D": "Artificial selection"}, "answer": "B", "explanation": "Homologous structures share a common ancestral origin despite different functions."},
+  {"id": "bio_84", "subject": "Biology", "topic": "Evolution", "objective": "Identify vestigial organs.", "question": "Which of the following is considered a vestigial structure in humans?", "options": {"A": "Heart", "B": "Appendix", "C": "Liver", "D": "Pancreas"}, "answer": "B", "explanation": "The appendix is a reduced remnant of a larger ancestral organ."},
+  {"id": "bio_85", "subject": "Biology", "topic": "Evolution", "objective": "Identify adaptive coloration.", "question": "A harmless insect resembling a stinging wasp to avoid predators is exhibiting:", "options": {"A": "Camouflage", "B": "Mimicry", "C": "Warning coloration", "D": "Countershading"}, "answer": "B", "explanation": "Batesian mimicry protects a harmless species by imitating a harmful one."},
+  {"id": "bio_86", "subject": "Biology", "topic": "Microorganisms and Health", "objective": "Identify disease vectors.", "question": "The vector responsible for transmitting the malaria parasite (Plasmodium) is the:", "options": {"A": "Tsetse fly", "B": "Female Anopheles mosquito", "C": "Housefly", "D": "Blackfly"}, "answer": "B", "explanation": "Only the female Anopheles mosquito feeds on blood and transmits Plasmodium."},
+  {"id": "bio_87", "subject": "Biology", "topic": "Microorganisms and Health", "objective": "Identify causative agents.", "question": "Tuberculosis is caused by a:", "options": {"A": "Virus", "B": "Bacterium", "C": "Protozoan", "D": "Fungus"}, "answer": "B", "explanation": "Mycobacterium tuberculosis is the bacterium causing TB."},
+  {"id": "bio_88", "subject": "Biology", "topic": "Microorganisms and Health", "objective": "Identify river blindness vector.", "question": "River blindness (onchocerciasis) is transmitted by the:", "options": {"A": "Simulium (Blackfly)", "B": "Tsetse fly", "C": "Aedes mosquito", "D": "Flea"}, "answer": "A", "explanation": "The blackfly transmits Onchocerca volvulus near fast-flowing rivers."},
+  {"id": "bio_89", "subject": "Biology", "topic": "Microorganisms and Health", "objective": "Identify sleeping sickness vector.", "question": "Trypanosomiasis (sleeping sickness) is spread by the:", "options": {"A": "Culex mosquito", "B": "Tsetse fly (Glossina)", "C": "Sandfly", "D": "Tick"}, "answer": "B", "explanation": "The tsetse fly transmits Trypanosoma."},
+  {"id": "bio_90", "subject": "Biology", "topic": "Microorganisms and Health", "objective": "Understand immunity.", "question": "Immunity gained after receiving a vaccine is known as:", "options": {"A": "Natural active immunity", "B": "Artificial active immunity", "C": "Natural passive immunity", "D": "Artificial passive immunity"}, "answer": "B", "explanation": "Vaccines stimulate the body's own immune system to produce memory cells."},
+  {"id": "bio_91", "subject": "Biology", "topic": "Applied Biology", "objective": "Identify biological pest control.", "question": "Using ladybirds to eat aphids on crops is an example of:", "options": {"A": "Chemical control", "B": "Biological control", "C": "Cultural control", "D": "Crop rotation"}, "answer": "B", "explanation": "Biological control uses natural predators or parasites to manage pests."},
+  {"id": "bio_92", "subject": "Biology", "topic": "Applied Biology", "objective": "Understand blood transfusion.", "question": "Why can a person with blood group AB receive blood from any ABO group?", "options": {"A": "They have no antigens", "B": "They have no A or B antibodies in their plasma", "C": "They have extra platelets", "D": "They lack Rh factor"}, "answer": "B", "explanation": "Absence of anti-A and anti-B antibodies makes AB the universal recipient."},
+  {"id": "bio_93", "subject": "Biology", "topic": "Applied Biology", "objective": "Identify food preservation.", "question": "Canning and pasteurization preserve food primarily by:", "options": {"A": "Adding oxygen", "B": "Destroying spoilage microorganisms with heat", "C": "Increasing moisture", "D": "Adding yeast"}, "answer": "B", "explanation": "Heat kills bacteria and fungi, and sealing prevents re-contamination."},
+  {"id": "bio_94", "subject": "Biology", "topic": "Applied Biology", "objective": "Understand cloning and GMOs.", "question": "Insulin used by diabetics today is commonly mass-produced using genetically engineered:", "options": {"A": "Viruses", "B": "Bacteria (E. coli)", "C": "Fungi", "D": "Protozoa"}, "answer": "B", "explanation": "Recombinant DNA technology inserts the human insulin gene into bacteria."},
+  {"id": "bio_95", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Identify viral characteristics.", "question": "Viruses are often regarded as being on the borderline between living and non-living things because they:", "options": {"A": "Have cell walls", "B": "Can only reproduce inside a living host cell", "C": "Carry out photosynthesis", "D": "Move using flagella"}, "answer": "B", "explanation": "Outside a host cell, viruses are inert crystals with no metabolism."},
+  {"id": "bio_96", "subject": "Biology", "topic": "Ecology", "objective": "Understand carbon cycle.", "question": "Which process removes carbon dioxide from the atmosphere?", "options": {"A": "Respiration", "B": "Combustion", "C": "Photosynthesis", "D": "Decomposition"}, "answer": "C", "explanation": "Green plants fix atmospheric CO₂ into glucose during photosynthesis."},
+  {"id": "bio_97", "subject": "Biology", "topic": "Nutrition", "objective": "Identify stomatal mechanism.", "question": "The opening and closing of stomata in leaves is regulated by changes in the turgidity of:", "options": {"A": "Epidermal cells", "B": "Guard cells", "C": "Palisade cells", "D": "Spongy mesophyll cells"}, "answer": "B", "explanation": "Guard cells swell to open stomata and lose turgor to close them."},
+  {"id": "bio_98", "subject": "Biology", "topic": "Transport System", "objective": "Identify lymphatic function.", "question": "Tissue fluid that enters blind-ending vessels and returns to the bloodstream is called:", "options": {"A": "Plasma", "B": "Lymph", "C": "Serum", "D": "Chyme"}, "answer": "B", "explanation": "The lymphatic system drains excess tissue fluid and transports absorbed fats."},
+  {"id": "bio_99", "subject": "Biology", "topic": "Reproduction", "objective": "Identify vegetative propagation.", "question": "An onion reproduces vegetatively by means of a:", "options": {"A": "Rhizome", "B": "Bulb", "C": "Corm", "D": "Tuber"}, "answer": "B", "explanation": "Onions are underground bulbs with fleshy scale leaves."},
+  {"id": "bio_100", "subject": "Biology", "topic": "Coordination and Control", "objective": "Understand reflex arc.", "question": "In a simple reflex arc, the correct pathway of an impulse is:", "options": {"A": "Effector → Motor neuron → Spinal cord → Sensory neuron → Receptor", "B": "Receptor → Sensory neuron → Relay neuron → Motor neuron → Effector", "C": "Motor neuron → Receptor → Relay neuron → Effector", "D": "Sensory neuron → Effector → Motor neuron → Brain"}, "answer": "B", "explanation": "Stimuli travel from receptor via sensory, relay, and motor neurons to the effector."}
+,
+  {"id": "bio_v_17", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Distinguish prokaryotic and eukaryotic cells.", "question": "Which structure is absent in a prokaryotic cell such as a bacterium?", "options": {"A": "Ribosome", "B": "Cell membrane", "C": "Nuclear membrane", "D": "Cytoplasm"}, "answer": "C", "explanation": "Prokaryotes lack a true membrane-bound nucleus; their DNA lies free in the nucleoid."},
+  {"id": "bio_v_18", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Identify functions of Golgi apparatus.", "question": "Which organelle modifies, packages, and secretes proteins for export from the cell?", "options": {"A": "Lysosome", "B": "Golgi apparatus", "C": "Chloroplast", "D": "Centriole"}, "answer": "B", "explanation": "The Golgi apparatus packages proteins into vesicles for secretion."},
+  {"id": "bio_v_19", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Identify functions of lysosomes.", "question": "Lysosomes are called 'suicide bags' because they contain:", "options": {"A": "Starch grains", "B": "Hydrolytic digestive enzymes", "C": "Chlorophyll pigments", "D": "ATP synthase"}, "answer": "B", "explanation": "Lysosomes break down worn-out organelles and foreign material using hydrolytic enzymes."},
+  {"id": "bio_v_20", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Identify features of Amoeba.", "question": "Which structure helps an Amoeba regulate excess water inside its cytoplasm?", "options": {"A": "Food vacuole", "B": "Contractile vacuole", "C": "Pseudopodium", "D": "Pellicle"}, "answer": "B", "explanation": "The contractile vacuole collects and expels excess water (osmoregulation)."},
+  {"id": "bio_v_21", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Identify features of Paramecium.", "question": "Locomotion in Paramecium is achieved by means of:", "options": {"A": "Flagella", "B": "Pseudopodia", "C": "Cilia", "D": "Setae"}, "answer": "C", "explanation": "Paramecium uses numerous tiny hair-like cilia for swimming."},
+  {"id": "bio_v_22", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Compare algae and fungi.", "question": "Spirogyra is classified as a filamentous green alga because it possesses:", "options": {"A": "Hyphae and spores", "B": "Spiral ribbon-shaped chloroplasts", "C": "Root hairs and xylem", "D": "Flowers and seeds"}, "answer": "B", "explanation": "Spirogyra cells contain characteristic spiral chloroplasts containing pyrenoids."},
+  {"id": "bio_v_23", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Identify features of Gymnosperms.", "question": "Which plant group produces naked seeds borne on cones rather than inside fruits?", "options": {"A": "Angiosperms", "B": "Gymnosperms", "C": "Bryophytes", "D": "Pteridophytes"}, "answer": "B", "explanation": "Gymnosperms (e.g., pines, cycads) produce exposed seeds on cones."},
+  {"id": "bio_v_24", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Compare Pteridophytes and Bryophytes.", "question": "Unlike mosses, ferns (Pteridophytes) possess:", "options": {"A": "Flowers", "B": "Vascular tissues (xylem and phloem)", "C": "Fruits", "D": "Cones"}, "answer": "B", "explanation": "Ferns are the simplest vascular plants with true roots, stems, and fronds."},
+  {"id": "bio_v_25", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Classify arthropods.", "question": "A spider belongs to the class Arachnida because it has:", "options": {"A": "3 pairs of legs and wings", "B": "4 pairs of legs and two body divisions", "C": "5 pairs of legs and antennae", "D": "Many legs per segment"}, "answer": "B", "explanation": "Arachnids have a cephalothorax, abdomen, and four pairs (8) of walking legs."},
+  {"id": "bio_v_26", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Classify molluscs.", "question": "Which organism belongs to the phylum Mollusca?", "options": {"A": "Earthworm", "B": "Snail", "C": "Starfish", "D": "Crab"}, "answer": "B", "explanation": "Molluscs have soft, unsegmented bodies often protected by a calcareous shell."},
+  {"id": "bio_v_27", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Classify vertebrates.", "question": "Which vertebrate class is cold-blooded, has dry scaly skin, and lays amniotic eggs?", "options": {"A": "Amphibia", "B": "Reptilia", "C": "Aves", "D": "Mammalia"}, "answer": "B", "explanation": "Reptiles have dry cornified scales to prevent water loss on land."},
+  {"id": "bio_v_28", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Understand plasmolysis.", "question": "Plasmolysis occurs in a plant cell when it is placed in a:", "options": {"A": "Hypotonic solution", "B": "Isotonic solution", "C": "Hypertonic solution", "D": "Distilled water"}, "answer": "C", "explanation": "Water leaves the vacuole by osmosis, causing the plasma membrane to pull away from the cell wall."},
+  {"id": "bio_v_29", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Understand active transport.", "question": "Unlike diffusion and osmosis, active transport requires:", "options": {"A": "A semi-permeable membrane only", "B": "Energy in the form of ATP", "C": "Water molecules", "D": "A downward concentration gradient"}, "answer": "B", "explanation": "Active transport moves substances against their concentration gradient using ATP."},
+  {"id": "bio_v_30", "subject": "Biology", "topic": "Variety of Organisms", "objective": "Understand mitosis stages.", "question": "During which stage of mitosis do sister chromatids separate and move to opposite poles?", "options": {"A": "Prophase", "B": "Metaphase", "C": "Anaphase", "D": "Telophase"}, "answer": "C", "explanation": "Spindle fibres shorten during anaphase, pulling chromatids to opposite poles."},
+  {"id": "bio_ec_14", "subject": "Biology", "topic": "Ecology", "objective": "Distinguish abiotic and biotic factors.", "question": "Which of the following is an abiotic factor in an ecosystem?", "options": {"A": "Predation", "B": "Temperature", "C": "Parasitism", "D": "Competition"}, "answer": "B", "explanation": "Abiotic factors are non-living physical or chemical components like temperature and pH."},
+  {"id": "bio_ec_15", "subject": "Biology", "topic": "Ecology", "objective": "Define ecological niche.", "question": "The specific role and position of a species within its habitat is its:", "options": {"A": "Biome", "B": "Ecological niche", "C": "Population", "D": "Biosphere"}, "answer": "B", "explanation": "A niche describes how an organism feeds, reproduces, and interacts."},
+  {"id": "bio_ec_16", "subject": "Biology", "topic": "Ecology", "objective": "Identify commensalism.", "question": "The relationship between a remora fish attached to a shark is an example of:", "options": {"A": "Mutualism", "B": "Commensalism", "C": "Parasitism", "D": "Predation"}, "answer": "B", "explanation": "The remora gets free transport and food scraps while the shark is unaffected."},
+  {"id": "bio_ec_17", "subject": "Biology", "topic": "Ecology", "objective": "Identify mutualism.", "question": "Lichens represent a mutualistic association between:", "options": {"A": "A moss and a fern", "B": "An alga and a fungus", "C": "A bacterium and a virus", "D": "Two different fungi"}, "answer": "B", "explanation": "The alga photosynthesizes while the fungus provides water, minerals, and shelter."},
+  {"id": "bio_ec_18", "subject": "Biology", "topic": "Ecology", "objective": "Identify nitrifying bacteria.", "question": "Which bacterium oxidizes ammonia (NH₃) into nitrites (NO₂⁻) in the soil?", "options": {"A": "Nitrosomonas", "B": "Nitrobacter", "C": "Rhizobium", "D": "Azotobacter"}, "answer": "A", "explanation": "Nitrosomonas converts ammonium to nitrite; Nitrobacter converts nitrite to nitrate."},
+  {"id": "bio_ec_19", "subject": "Biology", "topic": "Ecology", "objective": "Understand denitrification.", "question": "Denitrifying bacteria in waterlogged soils reduce soil fertility by converting:", "options": {"A": "Nitrogen gas to nitrates", "B": "Nitrates back into atmospheric nitrogen gas", "C": "Ammonia to proteins", "D": "Nitrites to nitrates"}, "answer": "B", "explanation": "Denitrification depletes usable soil nitrates."},
+  {"id": "bio_ec_20", "subject": "Biology", "topic": "Ecology", "objective": "Identify ecological instruments.", "question": "Which instrument is used to measure relative humidity?", "options": {"A": "Anemometer", "B": "Hygrometer", "C": "Rain gauge", "D": "Secchi disc"}, "answer": "B", "explanation": "A hygrometer measures the moisture content (humidity) of air."},
+  {"id": "bio_ec_21", "subject": "Biology", "topic": "Ecology", "objective": "Identify turbidity instrument.", "question": "A Secchi disc is used in aquatic ecology to measure:", "options": {"A": "Water depth", "B": "Water turbidity / transparency", "C": "Salinity", "D": "Dissolved oxygen"}, "answer": "B", "explanation": "The depth at which the black-and-white disc disappears indicates water clarity."},
+  {"id": "bio_ec_22", "subject": "Biology", "topic": "Ecology", "objective": "Estimate population size.", "question": "Which method is most suitable for estimating the population of fast-moving grasshoppers?", "options": {"A": "Quadrat sampling", "B": "Capture-recapture method", "C": "Line transect", "D": "Pooter only"}, "answer": "B", "explanation": "Capture-mark-release-recapture is used for mobile animals."},
+  {"id": "bio_ec_23", "subject": "Biology", "topic": "Ecology", "objective": "Estimate plant population.", "question": "A square wooden frame used to sample stationary plants in a habitat is a:", "options": {"A": "Sweep net", "B": "Quadrat", "C": "Pitfall trap", "D": "Tullgren funnel"}, "answer": "B", "explanation": "Quadrats help determine plant frequency and density."},
+  {"id": "bio_ec_24", "subject": "Biology", "topic": "Ecology", "objective": "Identify Nigerian biomes.", "question": "Which Nigerian biome has the highest annual rainfall and dense evergreen canopy trees?", "options": {"A": "Sahel savanna", "B": "Sudan savanna", "C": "Tropical rainforest", "D": "Guinea savanna"}, "answer": "C", "explanation": "Tropical rainforests in southern Nigeria experience heavy year-round rainfall."},
+  {"id": "bio_ec_25", "subject": "Biology", "topic": "Ecology", "objective": "Identify mangrove adaptations.", "question": "Mangrove trees survive in waterlogged coastal swamps using:", "options": {"A": "Sunken stomata", "B": "Breathing roots (pneumatophores)", "C": "Thick underground bulbs", "D": "Spiny leaves"}, "answer": "B", "explanation": "Pneumatophores project above mud to absorb oxygen for respiration."},
+  {"id": "bio_ec_26", "subject": "Biology", "topic": "Ecology", "objective": "Identify hydrophyte adaptations.", "question": "Floating aquatic plants (hydrophytes) like water lily possess:", "options": {"A": "Thick waxy cuticles on all surfaces", "B": "Large air spaces (aerenchyma) for buoyancy", "C": "Deep taproots", "D": "Needle-like leaves"}, "answer": "B", "explanation": "Aerenchyma tissue helps aquatic plants float and facilitates gas exchange."},
+  {"id": "bio_ec_27", "subject": "Biology", "topic": "Ecology", "objective": "Understand greenhouse effect.", "question": "Which gas is primarily responsible for enhanced global warming?", "options": {"A": "Nitrogen", "B": "Carbon dioxide", "C": "Oxygen", "D": "Argon"}, "answer": "B", "explanation": "CO₂ traps outgoing infrared radiation in the atmosphere."},
+  {"id": "bio_ec_28", "subject": "Biology", "topic": "Ecology", "objective": "Understand acid rain.", "question": "Acid rain is mainly caused by industrial emissions of:", "options": {"A": "Oxygen and nitrogen", "B": "Sulphur dioxide and nitrogen oxides", "C": "Methane and argon", "D": "Water vapour"}, "answer": "B", "explanation": "SO₂ and NOₓ dissolve in rainwater to form sulphuric and nitric acids."},
+  {"id": "bio_ec_29", "subject": "Biology", "topic": "Ecology", "objective": "Understand soil pH.", "question": "To neutralize acidic soil for farming, a farmer should add:", "options": {"A": "Ammonium sulphate", "B": "Slaked lime (calcium hydroxide)", "C": "Common salt", "D": "Urea"}, "answer": "B", "explanation": "Lime is alkaline and raises the pH of acidic soils."},
+  {"id": "bio_ec_30", "subject": "Biology", "topic": "Ecology", "objective": "Identify pyramid types.", "question": "Which ecological pyramid is always upright in any ecosystem?", "options": {"A": "Pyramid of numbers", "B": "Pyramid of biomass", "C": "Pyramid of energy", "D": "Pyramid of age"}, "answer": "C", "explanation": "Energy decreases at every trophic level because of heat loss."},
+  {"id": "bio_nu_12", "subject": "Biology", "topic": "Nutrition", "objective": "Identify vitamin D deficiency.", "question": "A deficiency of Vitamin D in children causes:", "options": {"A": "Scurvy", "B": "Rickets", "C": "Beriberi", "D": "Night blindness"}, "answer": "B", "explanation": "Vitamin D is needed for calcium absorption and bone hardening."},
+  {"id": "bio_nu_13", "subject": "Biology", "topic": "Nutrition", "objective": "Identify vitamin A deficiency.", "question": "Night blindness is caused by a lack of:", "options": {"A": "Vitamin A (retinol)", "B": "Vitamin B1", "C": "Vitamin C", "D": "Vitamin K"}, "answer": "A", "explanation": "Vitamin A is required to form visual purple (rhodopsin) in the retina."},
+  {"id": "bio_nu_14", "subject": "Biology", "topic": "Nutrition", "objective": "Identify vitamin K function.", "question": "Which vitamin is essential for normal blood clotting?", "options": {"A": "Vitamin A", "B": "Vitamin D", "C": "Vitamin E", "D": "Vitamin K"}, "answer": "D", "explanation": "Vitamin K is needed for the synthesis of prothrombin in the liver."},
+  {"id": "bio_nu_15", "subject": "Biology", "topic": "Nutrition", "objective": "Identify iodine deficiency.", "question": "Enlargement of the thyroid gland (goitre) is caused by a deficiency of:", "options": {"A": "Iron", "B": "Iodine", "C": "Sodium", "D": "Zinc"}, "answer": "B", "explanation": "Iodine is necessary for producing the hormone thyroxine."},
+  {"id": "bio_nu_16", "subject": "Biology", "topic": "Nutrition", "objective": "Identify iron deficiency.", "question": "Anaemia results from a dietary deficiency of:", "options": {"A": "Calcium", "B": "Iron", "C": "Magnesium", "D": "Phosphorus"}, "answer": "B", "explanation": "Iron is a core component of haemoglobin in red blood cells."},
+  {"id": "bio_nu_17", "subject": "Biology", "topic": "Nutrition", "objective": "Understand dark stage of photosynthesis.", "question": "The light-independent (Calvin cycle) stage of photosynthesis takes place in the:", "options": {"A": "Grana", "B": "Stroma of the chloroplast", "C": "Mitochondrial matrix", "D": "Cytoplasm"}, "answer": "B", "explanation": "CO₂ is fixed into glucose in the fluid-filled stroma."},
+  {"id": "bio_nu_18", "subject": "Biology", "topic": "Nutrition", "objective": "Identify products of light stage.", "question": "Oxygen released during photosynthesis comes from the photolysis of:", "options": {"A": "Carbon dioxide", "B": "Water (H₂O)", "C": "Glucose", "D": "Chlorophyll"}, "answer": "B", "explanation": "Light energy splits water molecules into H⁺, electrons, and O₂."},
+  {"id": "bio_nu_19", "subject": "Biology", "topic": "Nutrition", "objective": "Identify protein test.", "question": "Which test produces a violet/purple colour in the presence of protein?", "options": {"A": "Iodine test", "B": "Biuret test", "C": "Benedict's test", "D": "Sudan III test"}, "answer": "B", "explanation": "Biuret reagent (NaOH + CuSO₄) turns purple with peptide bonds."},
+  {"id": "bio_nu_20", "subject": "Biology", "topic": "Nutrition", "objective": "Identify starch test.", "question": "Starch turns what colour when iodine solution is added to it?", "options": {"A": "Brick red", "B": "Blue-black", "C": "Yellow", "D": "Violet"}, "answer": "B", "explanation": "Iodine-potassium iodide forms a blue-black complex with starch."},
+  {"id": "bio_nu_21", "subject": "Biology", "topic": "Nutrition", "objective": "Identify fat test.", "question": "The translucent spot test on filter paper is used to confirm the presence of:", "options": {"A": "Proteins", "B": "Lipids (fats and oils)", "C": "Reducing sugars", "D": "Starch"}, "answer": "B", "explanation": "Fats leave a permanent greasy translucent mark on paper."},
+  {"id": "bio_nu_22", "subject": "Biology", "topic": "Nutrition", "objective": "Identify salivary enzyme.", "question": "Salivary amylase (ptyalin) begins the chemical digestion of starch into:", "options": {"A": "Glucose", "B": "Maltose", "C": "Amino acids", "D": "Fatty acids"}, "answer": "B", "explanation": "Ptyalin breaks starch down into the disaccharide maltose."},
+  {"id": "bio_nu_23", "subject": "Biology", "topic": "Nutrition", "objective": "Identify pancreatic enzymes.", "question": "Which enzyme secreted by the pancreas digests lipids into fatty acids and glycerol?", "options": {"A": "Trypsin", "B": "Lipase", "C": "Pepsin", "D": "Sucrase"}, "answer": "B", "explanation": "Pancreatic lipase hydrolyzes emulsified fats in the duodenum."},
+  {"id": "bio_nu_24", "subject": "Biology", "topic": "Nutrition", "objective": "Understand enzyme properties.", "question": "High temperatures above the optimum denature enzymes because they:", "options": {"A": "Increase pH", "B": "Alter the 3D shape of the active site", "C": "Freeze the substrate", "D": "Destroy ATP"}, "answer": "B", "explanation": "Heat breaks hydrogen bonds, irreversibly deforming the active site."},
+  {"id": "bio_nu_25", "subject": "Biology", "topic": "Nutrition", "objective": "Identify carbohydrate types.", "question": "Which of the following is a disaccharide?", "options": {"A": "Glucose", "B": "Fructose", "C": "Sucrose", "D": "Cellulose"}, "answer": "C", "explanation": "Sucrose consists of one glucose and one fructose molecule."},
+  {"id": "bio_nu_26", "subject": "Biology", "topic": "Nutrition", "objective": "Identify storage carbohydrate in animals.", "question": "Excess glucose is stored in the mammalian liver and muscles as:", "options": {"A": "Starch", "B": "Glycogen", "C": "Cellulose", "D": "Chitin"}, "answer": "B", "explanation": "Animals store glucose as glycogen; plants store it as starch."},
+  {"id": "bio_nu_27", "subject": "Biology", "topic": "Nutrition", "objective": "Identify role of roughage.", "question": "Dietary fibre (roughage) is important in human nutrition mainly because it:", "options": {"A": "Provides quick energy", "B": "Prevents constipation by aiding peristalsis", "C": "Builds muscle tissue", "D": "Supplies iron"}, "answer": "B", "explanation": "Cellulose adds bulk to faeces, stimulating intestinal movement."},
+  {"id": "bio_nu_28", "subject": "Biology", "topic": "Nutrition", "objective": "Identify carnivorous plants.", "question": "Insectivorous plants (e.g., Venus flytrap) trap insects mainly to obtain:", "options": {"A": "Water", "B": "Nitrogenous compounds", "C": "Carbon dioxide", "D": "Sunlight"}, "answer": "B", "explanation": "They grow in nitrogen-poor soils and digest insects for nitrogen."},
+  {"id": "bio_nu_29", "subject": "Biology", "topic": "Nutrition", "objective": "Understand herbivore dentition.", "question": "The toothless gap between the incisors and premolars in herbivores is called the:", "options": {"A": "Diastema", "B": "Enamel", "C": "Pulp cavity", "D": "Carnassial"}, "answer": "A", "explanation": "The diastema allows the tongue to manipulate grass during chewing."},
+  {"id": "bio_nu_30", "subject": "Biology", "topic": "Nutrition", "objective": "Identify role of HCl in stomach.", "question": "Hydrochloric acid in gastric juice serves to activate pepsinogen and:", "options": {"A": "Digest fats", "B": "Kill ingested bacteria", "C": "Neutralize bile", "D": "Break down starch"}, "answer": "B", "explanation": "HCl creates an acidic pH (~2) that kills germs and activates pepsin."}
+];
+
+let bank = JSON.parse(localStorage.getItem('jamb_bank_v4') || 'null') || DEFAULT_BANK;
+let practicedIds = new Set(JSON.parse(localStorage.getItem('jamb_practiced') || '[]'));
+let missedIds = new Set(JSON.parse(localStorage.getItem('jamb_missed') || '[]'));
+let history = JSON.parse(localStorage.getItem('jamb_history') || '[]');
+let activeSubjectFilter = 'ALL';
+let prDeck = [], prIndex = 0, prMode = 'mcq';
+let exQuestions = [], exAnswers = {}, exFlags = new Set(), exIndex = 0, exTimer = null, exSecs = 0;
+
+
+// ---- Auto-Save Active Exam ----
+let exMode = 'standard';
+let exSubjects = [];
+
+function saveActiveExam() {
+  if (!exQuestions || exQuestions.length === 0) return;
+  localStorage.setItem('jamb_active_exam', JSON.stringify({
+    exQuestions, exAnswers, exFlags: [...exFlags], exIndex, exSecs, exMode, exSubjects
+  }));
+}
+
+function clearActiveExam() {
+  localStorage.removeItem('jamb_active_exam');
+}
+
+function resumeSavedExam() {
+  const raw = localStorage.getItem('jamb_active_exam');
+  if (!raw) return;
+  try {
+    const data = JSON.parse(raw);
+    exQuestions = data.exQuestions || [];
+    exAnswers = data.exAnswers || {};
+    exFlags = new Set(data.exFlags || []);
+    exIndex = data.exIndex || 0;
+    exSecs = data.exSecs || 60;
+    exMode = data.exMode || 'standard';
+    exSubjects = data.exSubjects || [];
+    startExamTimer();
+    showView('exam-run');
+    renderExamQ();
+  } catch (e) { clearActiveExam(); renderHome(); }
+}
+
+function discardSavedExam() {
+  clearActiveExam();
+  renderHome();
+}
+
+function startExamTimer() {
+  clearInterval(exTimer);
+  const updateTimer = () => {
+    const m = String(Math.floor(Math.max(0, exSecs) / 60)).padStart(2, '0');
+    const s = String(Math.max(0, exSecs) % 60).padStart(2, '0');
+    document.getElementById('ex-timer').textContent = `${m}:${s}`;
+  };
+  updateTimer();
+  exTimer = setInterval(() => {
+    exSecs--;
+    updateTimer();
+    if (exSecs % 5 === 0) saveActiveExam();
+    if (exSecs <= 0) submitExam();
+  }, 1000);
+}
+
+// ---- Full 4-Subject Mock ----
+function pickQuestionsForSubject(sub, targetCount) {
+  const pool = bank.filter(q => q.subject === sub);
+  const missed = shuffle(pool.filter(q => missedIds.has(q.id)));
+  const seenNotMissed = shuffle(pool.filter(q => practicedIds.has(q.id) && !missedIds.has(q.id)));
+  const reviewPool = [...missed, ...seenNotMissed];
+  const unseen = shuffle(pool.filter(q => !practicedIds.has(q.id) && !missedIds.has(q.id)));
+  const overlapTarget = Math.round(targetCount * 0.2);
+  let chosen = [...reviewPool.slice(0, overlapTarget), ...unseen];
+  if (chosen.length < targetCount) chosen = [...chosen, ...reviewPool.slice(overlapTarget)];
+  return shuffle(chosen.slice(0, Math.min(targetCount, pool.length))).map(shuffleQuestionOptions);
+}
+
+function startFullMock() {
+  const plan = [
+    { sub: 'English', count: 60 },
+    { sub: 'Biology', count: 40 },
+    { sub: 'Chemistry', count: 40 },
+    { sub: 'Physics', count: 40 }
+  ];
+  exQuestions = [];
+  exSubjects = [];
+  plan.forEach(p => {
+    const qs = pickQuestionsForSubject(p.sub, p.count);
+    if (qs.length > 0) {
+      exSubjects.push({ sub: p.sub, start: exQuestions.length, count: qs.length });
+      exQuestions.push(...qs);
+    }
+  });
+  if (exQuestions.length === 0) return;
+  exMode = 'mock';
+  exAnswers = {}; exFlags = new Set(); exIndex = 0; exSecs = 120 * 60;
+  saveActiveExam();
+  startExamTimer();
+  showView('exam-run');
+  renderExamQ();
+}
+
+function jumpToSubject(sub) {
+  const found = exSubjects.find(s => s.sub === sub);
+  if (found) { exIndex = found.start; renderExamQ(); }
+}
+
+// ---- Missed Questions Deck ----
+function openMissedDeck() {
+  prDeck = shuffle(bank.filter(q => missedIds.has(q.id)));
+  if (prDeck.length === 0) return;
+  prIndex = 0;
+  document.getElementById('pr-title').textContent = 'Retry Missed Questions';
+  showView('practice-run');
+  renderPracticeCard();
+}
+
+// ---- Built-in Calculator ----
+let calcExpr = '';
+function toggleCalc() {
+  document.getElementById('calc-popup').classList.toggle('hidden');
+}
+function calcInput(ch) {
+  if (calcExpr === 'Error') calcExpr = '';
+  calcExpr += ch;
+  document.getElementById('calc-display').value = calcExpr;
+}
+function calcClear() {
+  calcExpr = '';
+  document.getElementById('calc-display').value = '0';
+}
+function calcBack() {
+  calcExpr = calcExpr.slice(0, -1);
+  document.getElementById('calc-display').value = calcExpr || '0';
+}
+function calcEval() {
+  try {
+    if (!/^[0-9+\-*/.() ]+$/.test(calcExpr)) throw new Error('Invalid');
+    const res = Function('"use strict";return (' + calcExpr + ')')();
+    calcExpr = String(Number(res.toFixed(6)));
+    document.getElementById('calc-display').value = calcExpr;
+  } catch (e) {
+    calcExpr = 'Error';
+    document.getElementById('calc-display').value = 'Error';
+  }
+}
+
+function saveState() {
+  localStorage.setItem('jamb_bank_v4', JSON.stringify(bank));
+  localStorage.setItem('jamb_practiced', JSON.stringify([...practicedIds]));
+  localStorage.setItem('jamb_missed', JSON.stringify([...missedIds]));
+  localStorage.setItem('jamb_history', JSON.stringify(history));
+}
+
+function showView(name) {
+  document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + name).classList.remove('hidden');
+  const navBtn = document.getElementById('nav-' + (name.startsWith('exam') ? 'exam' : name));
+  if (navBtn) navBtn.classList.add('active');
+  if (name === 'home') renderHome();
+  if (name === 'practice') renderDecks();
+  if (name === 'bank') renderBank();
+  const fab = document.getElementById('calc-fab');
+  if (fab) { if (name === 'exam-run') fab.classList.remove('hidden'); else { fab.classList.add('hidden'); document.getElementById('calc-popup').classList.add('hidden'); } }
+}
+
+function renderHome() {
+  document.getElementById('stat-total').textContent = bank.length;
+  document.getElementById('stat-practiced').textContent = practicedIds.size;
+  document.getElementById('stat-exams').textContent = history.length;
+  const resumeCard = document.getElementById('resume-exam-card');
+  const saved = localStorage.getItem('jamb_active_exam');
+  if (saved) {
+    try {
+      const d = JSON.parse(saved);
+      const answered = Object.keys(d.exAnswers || {}).length;
+      const totalQ = (d.exQuestions || []).length;
+      const minsLeft = Math.ceil((d.exSecs || 0) / 60);
+      resumeCard.style.display = 'block';
+      document.getElementById('resume-exam-text').textContent = `${answered}/${totalQ} answered • ~${minsLeft} min remaining.`;
+    } catch (e) { resumeCard.style.display = 'none'; }
+  } else { resumeCard.style.display = 'none'; }
+
+  const progCard = document.getElementById('progress-card');
+  if (history.length > 0) {
+    progCard.style.display = 'block';
+    const avg = Math.round(history.reduce((s, h) => s + h.pct, 0) / history.length);
+    const best = Math.max(...history.map(h => h.pct));
+    document.getElementById('prog-avg').textContent = avg + '%';
+    document.getElementById('prog-best').textContent = best + '%';
+    const recent = history.slice(-10);
+    document.getElementById('prog-bars').innerHTML = recent.map((h, i) =>
+      `<div class="prog-bar-wrap" title="${h.score}/${h.total} (${h.pct}%)">
+        <div class="prog-bar" style="height:${Math.max(4, Math.round(h.pct * 0.85))}px; background:${h.pct>=70?'var(--green)':h.pct>=50?'var(--gold)':'var(--red)'};"></div>
+        <div class="prog-bar-label">#${history.length - recent.length + i + 1} (${h.pct}%)</div>
+      </div>`
+    ).join('');
+  } else { progCard.style.display = 'none'; }
+
+  const weakCard = document.getElementById('weak-alert-card');
+  if (history.length > 0 && history[history.length - 1].weakest) {
+    const w = history[history.length - 1].weakest;
+    weakCard.style.display = 'block';
+    document.getElementById('weak-alert-text').textContent = `Last exam showed lowest accuracy in ${w.subject} — ${w.topic} (${w.pct}%).`;
+    document.getElementById('weak-alert-btn').onclick = () => openDeck(w.subject, w.topic);
+  }
+}
+
+function renderDecks() {
+  const subs = ['ALL', ...new Set(bank.map(q => q.subject))];
+  document.getElementById('subject-filters').innerHTML = subs.map(s =>
+    `<button class="btn ${activeSubjectFilter===s?'':'btn-outline'} btn-sm" onclick="activeSubjectFilter='${s}';renderDecks();">${s}</button>`
+  ).join('');
+  const groups = {};
+  bank.filter(q => activeSubjectFilter==='ALL' || q.subject===activeSubjectFilter).forEach(q => {
+    const key = q.subject + '|||' + q.topic;
+    if (!groups[key]) groups[key] = { subject: q.subject, topic: q.topic, count: 0 };
+    groups[key].count++;
+  });
+  const missedCount = bank.filter(q => missedIds.has(q.id)).length;
+  const missedCardHtml = missedCount > 0
+    ? `<div class="topic-card" style="border-color:var(--red); background:#fdf3f2;" onclick="openMissedDeck()">
+         <h4 style="color:var(--red);">Retry Missed Questions</h4><p>All Subjects</p><span class="badge" style="background:#fadbd8; color:var(--red);">${missedCount} to review</span>
+       </div>` : '';
+  document.getElementById('deck-grid').innerHTML = missedCardHtml + Object.values(groups).map(g =>
+    `<div class="topic-card" onclick="openDeck('${g.subject.replace(/'/g,"\'")}','${g.topic.replace(/'/g,"\'")}')">
+      <h4>${g.topic}</h4><p>${g.subject}</p><span class="badge">${g.count} questions</span>
+    </div>`
+  ).join('');
+}
+
+function openDeck(subject, topic) {
+  prDeck = bank.filter(q => q.subject === subject && q.topic === topic);
+  prIndex = 0;
+  document.getElementById('pr-title').textContent = `${subject}: ${topic}`;
+  showView('practice-run');
+  renderPracticeCard();
+}
+
+function renderPracticeCard() {
+  const q = prDeck[prIndex];
+  practicedIds.add(q.id); saveState();
+  document.getElementById('pr-progress').textContent = `Question ${prIndex+1} of ${prDeck.length} • Objective: ${q.objective}`;
+  document.getElementById('pmcq-obj').textContent = q.objective;
+  document.getElementById('pmcq-q').textContent = q.question;
+  document.getElementById('pmcq-explain').classList.add('hidden');
+  document.getElementById('pmcq-opts').innerHTML = ['A','B','C','D'].map(k =>
+    `<div class="opt" id="popt-${k}" onclick="answerPracticeMCQ('${k}')"><strong>${k}.</strong> <span>${q.options[k]}</span></div>`
+  ).join('');
+}
+
+function answerPracticeMCQ(k) {
+  const q = prDeck[prIndex];
+  ['A','B','C','D'].forEach(l => {
+    const el = document.getElementById('popt-' + l);
+    el.classList.remove('correct','wrong');
+    if (l === q.answer) el.classList.add('correct');
+    else if (l === k) el.classList.add('wrong');
+  });
+  const box = document.getElementById('pmcq-explain');
+  box.innerHTML = `<strong>${k===q.answer?'Correct!':'Incorrect.'}</strong> ${q.explanation}`;
+  box.classList.remove('hidden');
+}
+
+function nextPractice() { prIndex = (prIndex + 1) % prDeck.length; renderPracticeCard(); }
+function prevPractice() { prIndex = (prIndex - 1 + prDeck.length) % prDeck.length; renderPracticeCard(); }
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function shuffleQuestionOptions(q) {
+  const keys = ['A', 'B', 'C', 'D'];
+  const entries = keys.map(k => ({ key: k, text: q.options[k] }));
+  const shuffled = shuffle(entries);
+  const newOptions = {};
+  let newAnswer = q.answer;
+  shuffled.forEach((item, idx) => {
+    const newKey = keys[idx];
+    newOptions[newKey] = item.text;
+    if (item.key === q.answer) newAnswer = newKey;
+  });
+  return { ...q, options: newOptions, answer: newAnswer };
+}
+
+function startExam() {
+  const sub = document.getElementById('exam-subject').value;
+  const count = Math.min(100, Math.max(5, parseInt(document.getElementById('exam-count').value) || 20));
+  const mins = parseInt(document.getElementById('exam-mins').value) || 20;
+  let pool = sub === 'ALL' ? bank : bank.filter(q => q.subject === sub);
+  const missed = shuffle(pool.filter(q => missedIds.has(q.id)));
+  const seenNotMissed = shuffle(pool.filter(q => practicedIds.has(q.id) && !missedIds.has(q.id)));
+  const reviewPool = [...missed, ...seenNotMissed];
+  const unseen = shuffle(pool.filter(q => !practicedIds.has(q.id) && !missedIds.has(q.id)));
+  const overlapTarget = Math.round(count * 0.2);
+  let chosen = [...reviewPool.slice(0, overlapTarget), ...unseen];
+  if (chosen.length < count) chosen = [...chosen, ...reviewPool.slice(overlapTarget)];
+  exQuestions = shuffle(chosen.slice(0, Math.min(count, pool.length))).map(shuffleQuestionOptions);
+  exMode = 'standard'; exSubjects = [];
+  exAnswers = {}; exFlags = new Set(); exIndex = 0; exSecs = mins * 60;
+  saveActiveExam();
+  startExamTimer();
+  showView('exam-run');
+  renderExamQ();
+}
+
+function renderExamQ() {
+  const q = exQuestions[exIndex];
+  document.getElementById('ex-header').textContent = `Question ${exIndex+1} of ${exQuestions.length}`;
+  const tabsEl = document.getElementById('ex-subject-tabs');
+  if (exMode === 'mock' && exSubjects.length > 0) {
+    tabsEl.classList.remove('hidden');
+    tabsEl.innerHTML = exSubjects.map(s =>
+      `<button class="subject-tab ${q.subject===s.sub?'active':''}" onclick="jumpToSubject('${s.sub}')">${s.sub} (${s.count})</button>`
+    ).join('');
+  } else { tabsEl.classList.add('hidden'); }
+  document.getElementById('ex-meta').textContent = `${q.subject} • ${q.topic}`;
+  document.getElementById('ex-q').textContent = q.question;
+  document.getElementById('ex-opts').innerHTML = ['A','B','C','D'].map(k =>
+    `<div class="opt ${exAnswers[exIndex]===k?'selected':''}" onclick="selectExOpt('${k}')"><strong>${k}.</strong> <span>${q.options[k]}</span></div>`
+  ).join('');
+  document.getElementById('ex-nav').innerHTML = exQuestions.map((_,i) =>
+    `<div class="q-num ${exAnswers[i]?'answered':''} ${exFlags.has(i)?'flagged':''} ${i===exIndex?'current':''}" onclick="exIndex=${i};renderExamQ();">${i+1}</div>`
+  ).join('');
+}
+
+function selectExOpt(k) { exAnswers[exIndex] = k; saveActiveExam(); renderExamQ(); }
+function exMove(d) { exIndex = (exIndex + d + exQuestions.length) % exQuestions.length; renderExamQ(); }
+function exToggleFlag() { exFlags.has(exIndex) ? exFlags.delete(exIndex) : exFlags.add(exIndex); saveActiveExam(); renderExamQ(); }
+
+function submitExam() {
+  clearInterval(exTimer);
+  clearActiveExam();
+  let correct = 0; const topicStats = {};
+  exQuestions.forEach((q,i) => {
+    practicedIds.add(q.id);
+    const ok = exAnswers[i] === q.answer;
+    if (ok) { correct++; missedIds.delete(q.id); }
+    else { missedIds.add(q.id); }
+    const key = q.subject + '|||' + q.topic;
+    if (!topicStats[key]) topicStats[key] = { subject:q.subject, topic:q.topic, ok:0, total:0 };
+    topicStats[key].total++; if (ok) topicStats[key].ok++;
+  });
+  const total = exQuestions.length;
+  const pct = Math.round((correct / total) * 100);
+  saveState();
+  const scaled = Math.round((correct / total) * 400);
+  document.getElementById('res-score').textContent = `${correct} / ${total}`;
+  document.getElementById('res-pct').textContent = `${pct}%`;
+  document.getElementById('res-scaled').textContent = scaled;
+
+  const sorted = Object.values(topicStats).map(t => ({...t, pct: Math.round((t.ok/t.total)*100)})).sort((a,b) => a.pct - b.pct);
+  document.getElementById('res-topics').innerHTML = sorted.map(t =>
+    `<tr><td>${t.subject}</td><td>${t.topic}</td><td>${t.ok}/${t.total} (${t.pct}%)</td>
+     <td><button class="btn btn-sm" onclick="openDeck('${t.subject.replace(/'/g,"\'")}','${t.topic.replace(/'/g,"\'")}')">Practice</button></td></tr>`
+  ).join('');
+
+  document.getElementById('res-review').innerHTML = exQuestions.map((q,i) => {
+    const ua = exAnswers[i] || 'Unanswered';
+    const ok = ua === q.answer;
+    return `<div class="explain-box" style="border-left-color:${ok?'#1e8449':'#c0392b'}; margin-bottom:10px;">
+      <strong>Q${i+1}: ${q.question}</strong><br>
+      Your answer: <b style="color:${ok?'#1e8449':'#c0392b'}">${ua}</b> | Correct: <b style="color:#1e8449">${q.answer}</b><br>
+      <span style="color:var(--muted);">${q.explanation}</span>
+    </div>`;
+  }).join('');
+
+  history.push({ date: new Date().toISOString(), score: correct, total, pct, weakest: sorted[0] });
+  saveState();
+  showView('results');
+}
+
+function renderBank() {
+  const counts = {};
+  bank.forEach(q => counts[q.subject] = (counts[q.subject] || 0) + 1);
+  document.getElementById('bank-counts').innerHTML = Object.entries(counts)
+    .map(([s,c]) => `<span class="badge" style="margin-right:8px; font-size:0.85rem;">${s}: ${c} questions</span>`).join('');
+}
+
+function importJSON() {
+  const msg = document.getElementById('import-msg');
+  try {
+    const arr = JSON.parse(document.getElementById('import-json').value);
+    if (!Array.isArray(arr)) throw new Error('Must be a JSON array');
+    const existing = new Set(bank.map(q => q.id));
+    let added = 0;
+    arr.forEach(q => { if (q.id && !existing.has(q.id)) { bank.push(q); existing.add(q.id); added++; } });
+    saveState(); renderBank();
+    msg.textContent = `Successfully added ${added} new questions! Total: ${bank.length}.`;
+  } catch (e) { msg.textContent = 'Invalid JSON: ' + e.message; }
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(bank, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'jamb_question_bank.json'; a.click();
+}
+
+document.addEventListener('keydown', e => {
+  if (document.getElementById('view-exam-run').classList.contains('hidden')) return;
+  const k = e.key.toUpperCase();
+  if (['A','B','C','D'].includes(k)) selectExOpt(k);
+  else if (k === 'N') exMove(1);
+  else if (k === 'P') exMove(-1);
+  else if (k === 'F') exToggleFlag();
+  else if (k === 'S') submitExam();
+});
+
+renderHome();
+</script>
+</body>
+</html>
